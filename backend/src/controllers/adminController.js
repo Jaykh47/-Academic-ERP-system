@@ -457,4 +457,47 @@ export const updateEnrollmentWindow = async (req, res, next) => {
   }
 };
 
+// ─────────────────────────────────────────────────────────────────────────────
+// PATCH /api/v1/admin/sessions/:sessionId/toggle-active
+// Toggle an academic session active / archived state
+// ─────────────────────────────────────────────────────────────────────────────
+export const toggleSessionActive = async (req, res, next) => {
+  try {
+    const { sessionId } = req.params;
+    const session = await AcademicSession.findById(sessionId);
+    if (!session) throw new ApiError(404, "Academic session not found.");
+
+    session.isActive = !session.isActive;
+    await session.save();
+
+    res.status(200).json(
+      new ApiResponse(200, `Academic session ${session.isActive ? "activated" : "archived"} successfully.`, { session })
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PATCH /api/v1/admin/sessions/:sessionId/set-current
+// Set an academic session as the current calendar year
+// ─────────────────────────────────────────────────────────────────────────────
+export const setSessionCurrent = async (req, res, next) => {
+  try {
+    const { sessionId } = req.params;
+    const session = await AcademicSession.findById(sessionId);
+    if (!session) throw new ApiError(404, "Academic session not found.");
+
+    session.isCurrent = true;
+    session.isActive = true; // Current session is always active
+    await session.save();
+
+    res.status(200).json(
+      new ApiResponse(200, `Academic session ${session.label} set as current institutional calendar year.`, { session })
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
 

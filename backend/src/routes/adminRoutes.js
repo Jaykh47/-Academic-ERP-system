@@ -13,6 +13,8 @@ import {
   getAllSessions,
   createSession,
   updateEnrollmentWindow,
+  toggleSessionActive,
+  setSessionCurrent,
 } from "../controllers/adminController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
@@ -52,6 +54,8 @@ router.post("/departments",   createDepartmentValidation, validate, createDepart
 router.get("/sessions",                                 getAllSessions);
 router.post("/sessions", createSessionValidation, validate, createSession);
 router.patch("/sessions/:sessionId/enrollment-window",    updateEnrollmentWindow);
+router.patch("/sessions/:sessionId/toggle-active",        toggleSessionActive);
+router.patch("/sessions/:sessionId/set-current",          setSessionCurrent);
 
 export default router;
 

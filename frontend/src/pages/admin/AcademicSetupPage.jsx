@@ -156,6 +156,32 @@ export const AcademicSetupPage = () => {
     }
   };
 
+  const handleToggleSessionActive = async (sessionId) => {
+    try {
+      setLoading(true);
+      await adminApi.toggleSessionActive(sessionId);
+      success("Session batch status updated!");
+      await loadData();
+    } catch (err) {
+      error(formatApiError(err, "Failed to update session status"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSetCurrentSession = async (sessionId) => {
+    try {
+      setLoading(true);
+      await adminApi.setSessionCurrent(sessionId);
+      success("Current calendar year updated successfully!");
+      await loadData();
+    } catch (err) {
+      error(formatApiError(err, "Failed to set current session"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleCreateSubject = async (e) => {
     e.preventDefault();
     try {
@@ -304,31 +330,28 @@ export const AcademicSetupPage = () => {
       <div className="flex border-b border-charcoal-border gap-2 text-xs font-bold uppercase tracking-wider">
         <button
           onClick={() => setActiveTab("departments")}
-          className={`pb-3 px-3 transition-all border-b-2 ${
-            activeTab === "departments"
+          className={`pb-3 px-3 transition-all border-b-2 ${activeTab === "departments"
               ? "border-downy text-downy"
               : "border-transparent text-alice-muted hover:text-alice"
-          }`}
+            }`}
         >
           Departments ({departments.length})
         </button>
         <button
           onClick={() => setActiveTab("sessions")}
-          className={`pb-3 px-3 transition-all border-b-2 ${
-            activeTab === "sessions"
+          className={`pb-3 px-3 transition-all border-b-2 ${activeTab === "sessions"
               ? "border-downy text-downy"
               : "border-transparent text-alice-muted hover:text-alice"
-          }`}
+            }`}
         >
           Sessions ({sessions.length})
         </button>
         <button
           onClick={() => setActiveTab("subjects")}
-          className={`pb-3 px-3 transition-all border-b-2 ${
-            activeTab === "subjects"
+          className={`pb-3 px-3 transition-all border-b-2 ${activeTab === "subjects"
               ? "border-downy text-downy"
               : "border-transparent text-alice-muted hover:text-alice"
-          }`}
+            }`}
         >
           Course Subjects ({subjects.length})
         </button>
@@ -369,9 +392,18 @@ export const AcademicSetupPage = () => {
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-base font-bold text-alice">{sess.label || sess.name}</h3>
+                  <div>
+                    <h3 className="text-base font-bold text-alice">{sess.label || sess.name}</h3>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                      {sess.isCurrent && (
+                        <Badge variant="downy">CURRENT CALENDAR YEAR</Badge>
+                      )}
+                      <Badge variant={sess.isActive ? "success" : "neutral"}>
+                        {sess.isActive ? "ACTIVE BATCH" : "ARCHIVED"}
+                      </Badge>
+                    </div>
+                  </div>
                   <div className="flex flex-col items-end gap-1">
-                    {sess.isCurrent && <Badge variant="downy">CURRENT ACTIVE</Badge>}
                     <Badge variant={sess.isEnrollmentOpen ? "success" : "neutral"}>
                       {sess.isEnrollmentOpen ? "REGISTRATION OPEN" : "REGISTRATION CLOSED"}
                     </Badge>
@@ -389,7 +421,37 @@ export const AcademicSetupPage = () => {
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-charcoal-border/50">
+              <div className="pt-3 border-t border-charcoal-border/50 flex flex-col gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  {!sess.isCurrent ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSetCurrentSession(sess._id)}
+                      className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-charcoal-elevated border border-charcoal-border hover:border-downy text-downy font-bold text-[11px] tracking-wider cursor-pointer transition-all"
+                      title="Set as Current Institutional Calendar Year"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5" />
+                      Set Current Year
+                    </button>
+                  ) : (
+                    <div className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-downy/10 border border-downy/30 text-downy font-bold text-[11px] tracking-wider">
+                      Ongoing Year
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleToggleSessionActive(sess._id)}
+                    className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-charcoal-elevated border border-charcoal-border font-bold text-[11px] tracking-wider cursor-pointer transition-all ${
+                      sess.isActive
+                        ? "hover:border-warning/50 text-alice-muted hover:text-warning"
+                        : "hover:border-success/50 text-success"
+                    }`}
+                    title={sess.isActive ? "Archive this cohort batch" : "Activate this cohort batch"}
+                  >
+                    {sess.isActive ? "Archive Batch" : "Activate Batch"}
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => handleOpenEnrollmentModal(sess)}
@@ -543,17 +605,22 @@ export const AcademicSetupPage = () => {
               />
             </div>
           </div>
-          <div className="flex items-center gap-2 pt-1">
-            <input
-              type="checkbox"
-              id="isCurrentSess"
-              checked={sessionForm.isCurrent}
-              onChange={(e) => setSessionForm({ ...sessionForm, isCurrent: e.target.checked })}
-              className="w-4 h-4 rounded bg-charcoal accent-downy cursor-pointer"
-            />
-            <label htmlFor="isCurrentSess" className="text-xs text-alice font-medium cursor-pointer">
-              Set as currently active institutional session
-            </label>
+          <div className="space-y-1 pt-1">
+            <div className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                id="isCurrentSess"
+                checked={sessionForm.isCurrent}
+                onChange={(e) => setSessionForm({ ...sessionForm, isCurrent: e.target.checked })}
+                className="w-4 h-4 rounded bg-charcoal accent-downy cursor-pointer"
+              />
+              <label htmlFor="isCurrentSess" className="text-xs text-alice font-medium cursor-pointer">
+                Set as ongoing Current Calendar Year (e.g. 2026-2027)
+              </label>
+            </div>
+            <p className="text-[11px] text-alice-dim pl-6">
+              In a 4-year UG curriculum, all active student batches (e.g. 2023-24 4th yr, 2024-25 3rd yr, 2025-26 2nd yr, 2026-27 1st yr) remain simultaneously ACTIVE. Only 1 session is marked as Current Calendar Year for running daily attendance and timetables.
+            </p>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button

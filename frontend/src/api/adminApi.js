@@ -76,4 +76,14 @@ export const adminApi = {
     const res = await axiosClient.patch(`/admin/sessions/${sessionId}/enrollment-window`, data);
     return res.data;
   },
+
+  toggleSessionActive: async (sessionId) => {
+    const res = await axiosClient.patch(`/admin/sessions/${sessionId}/toggle-active`);
+    return res.data;
+  },
+
+  setSessionCurrent: async (sessionId) => {
+    const res = await axiosClient.patch(`/admin/sessions/${sessionId}/set-current`);
+    return res.data;
+  },
 };

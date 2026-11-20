@@ -69,7 +69,7 @@ const seed = async () => {
         startDate: new Date("2023-07-01"),
         endDate: new Date("2024-06-30"),
         isCurrent: false,
-        isActive: false,
+        isActive: true,
         isEnrollmentOpen: false,
       }),
       AcademicSession.create({
