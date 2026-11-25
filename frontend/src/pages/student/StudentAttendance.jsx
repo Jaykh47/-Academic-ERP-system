@@ -25,7 +25,7 @@ export const StudentAttendance = () => {
   const [summary, setSummary] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("all"); // 'all' | 'eligible' | 'shortage'
-  const [viewMode, setViewMode] = useState("cards"); // 'cards' | 'table'
+  const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'table'
 
   const studentId = profile?._id || user?.studentProfile?._id || profile?.id;
 
@@ -189,39 +189,39 @@ export const StudentAttendance = () => {
               </button>
             </div>
 
-            {/* View Switch */}
+            {/* View Mode Toggle: Grid Pattern vs Table Pattern */}
             <div className="inline-flex rounded-xl bg-[#080C14] border border-white/[0.08] p-0.5 text-xs">
               <button
                 type="button"
-                title="Analytical Cards View"
-                onClick={() => setViewMode("cards")}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                  viewMode === "cards"
-                    ? "bg-white/[0.1] text-teal-400"
+                onClick={() => setViewMode("grid")}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Grid Pattern</span>
               </button>
               <button
                 type="button"
-                title="Detailed Table View"
                 onClick={() => setViewMode("table")}
-                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   viewMode === "table"
-                    ? "bg-white/[0.1] text-teal-400"
+                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
+                <span>Table Pattern</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Analytical Cards View (Matching Reference Design) */}
-        {viewMode === "cards" && (
-          <div className="space-y-4">
+        {/* 1. Grid Pattern (Compact Analytical Cards in Responsive Grid) */}
+        {viewMode === "grid" && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-4.5">
             {filteredSubjects.length > 0 ? (
               filteredSubjects.map((s, idx) => {
                 const total = s.total || 0;
@@ -260,30 +260,30 @@ export const StudentAttendance = () => {
                 return (
                   <div
                     key={s.subjectId || idx}
-                    className="relative overflow-hidden rounded-2xl md:rounded-3xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-5 sm:p-6 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-500/30 transition-all duration-300 space-y-3.5"
+                    className="relative overflow-hidden rounded-2xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-4 sm:p-5 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-500/35 transition-all duration-300 flex flex-col justify-between gap-3.5"
                   >
-                    {/* Top line: Subject Name & Metadata */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
+                    {/* Top line: Subject Title, Code & Semester */}
+                    <div className="space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3
+                          className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-1"
+                          title={s.subjectName || "Subject"}
+                        >
                           {s.subjectName || "Subject"}
                         </h3>
-                        <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-[#080C14] text-teal-400 border border-white/[0.08]">
+                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#080C14] text-teal-400 border border-white/[0.08] shrink-0">
                           {s.subjectCode}
                         </span>
                       </div>
-
-                      <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
-                        <span>Semester {s.semester || 1}</span>
-                        <span className="text-slate-600">•</span>
-                        <span>{s.credits || 3} Credits</span>
+                      <div className="text-[11px] text-slate-400 font-medium">
+                        Semester {s.semester || 1} • {s.credits || 3} Credits
                       </div>
                     </div>
 
-                    {/* Middle line: Analytical Progress Bar + Percentage Box */}
-                    <div className="flex items-center gap-3 sm:gap-5">
+                    {/* Middle line: Analytical Progress Track & Percentage Badge */}
+                    <div className="flex items-center gap-3">
                       {/* Track with 75% target threshold marker dot */}
-                      <div className="relative flex-1 h-3 sm:h-3.5 rounded-full bg-[#131A29] border border-white/[0.05] overflow-visible">
+                      <div className="relative flex-1 h-2.5 rounded-full bg-[#131A29] border border-white/[0.05] overflow-visible">
                         {/* Progress Fill */}
                         <div className="absolute inset-0 rounded-full overflow-hidden">
                           <div
@@ -292,7 +292,7 @@ export const StudentAttendance = () => {
                           />
                         </div>
 
-                        {/* 75% Mandatory Threshold Indicator Dot */}
+                        {/* 75% Mandatory Minimum Threshold Indicator Dot */}
                         <div
                           className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-2 h-2 rounded-full bg-slate-300/80 ring-2 ring-[#0D121D] shadow-sm z-10 pointer-events-none"
                           title="75% Mandatory Minimum Attendance Threshold"
@@ -301,40 +301,34 @@ export const StudentAttendance = () => {
 
                       {/* Percentage Badge Box */}
                       <div
-                        className={`px-3.5 py-1.5 rounded-xl sm:rounded-2xl font-mono font-bold text-xs sm:text-sm shrink-0 min-w-[70px] sm:min-w-[80px] text-center border ${pillStyles}`}
+                        className={`px-2.5 py-1 rounded-xl font-mono font-bold text-xs shrink-0 min-w-[65px] text-center border ${pillStyles}`}
                       >
                         {total === 0 ? "N/A" : `${pct % 1 === 0 ? pct : Number(pct).toFixed(2)}%`}
                       </div>
                     </div>
 
                     {/* Bottom line: Sessions Count & Eligibility Status */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                      <div className="flex flex-wrap items-center gap-2 font-mono text-slate-400">
-                        <span>
-                          <strong className="text-slate-200 font-bold">{attended}</strong> of{" "}
-                          <strong className="text-slate-200 font-bold">{total}</strong> sessions
-                        </span>
-                        <span className="text-slate-600">•</span>
-                        <span className="text-slate-500 font-sans">
-                          {s.present || 0} present, {s.late || 0} late, {missed} missed
-                        </span>
+                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-white/[0.04]">
+                      <div className="font-mono text-slate-400 text-[11px]">
+                        <strong className="text-slate-200 font-semibold">{attended}</strong> of{" "}
+                        <strong className="text-slate-200 font-semibold">{total}</strong> sessions
                       </div>
 
                       <div>
                         {total === 0 ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-400 border border-white/[0.08]">
-                            <Clock className="w-3 h-3" /> No sessions held yet
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-400 border border-white/[0.08]">
+                            No sessions
                           </span>
                         ) : isEligible ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/25">
-                            <CheckCircle className="w-3 h-3" /> Eligible for Examination
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/25">
+                            <CheckCircle className="w-2.5 h-2.5" /> Eligible
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                            <AlertTriangle className="w-3 h-3 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
+                            <AlertTriangle className="w-2.5 h-2.5 text-amber-400" />
                             {s.classesNeededFor75 > 0
-                              ? `Attend next ${s.classesNeededFor75} classes to reach 75%`
-                              : "Attendance Shortage (<75%)"}
+                              ? `Need +${s.classesNeededFor75}`
+                              : "Shortage"}
                           </span>
                         )}
                       </div>
@@ -343,75 +337,123 @@ export const StudentAttendance = () => {
                 );
               })
             ) : (
-              <div className="p-8 rounded-2xl bg-[#0D121D]/60 border border-white/[0.07] text-center text-slate-400 text-sm">
+              <div className="col-span-full p-8 rounded-2xl bg-[#0D121D]/60 border border-white/[0.07] text-center text-slate-400 text-sm">
                 No course attendance records matched your filter.
               </div>
             )}
           </div>
         )}
 
-        {/* Detailed Table View (Available via toggle) */}
+        {/* 2. Table Pattern (Compact Table with Inline Analytical Progress) */}
         {viewMode === "table" && (
-          <div className="rounded-3xl bg-charcoal-card border border-charcoal-border p-6 shadow-xl space-y-4">
+          <div className="rounded-2xl md:rounded-3xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-4 sm:p-5 shadow-xl space-y-3">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-alice">
-                <thead className="bg-charcoal-elevated/70 text-xs uppercase tracking-wider text-alice-muted border-b border-charcoal-border">
+                <thead className="bg-[#131A29]/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/[0.08]">
                   <tr>
-                    <th className="py-3 px-4 font-semibold">Subject</th>
-                    <th className="py-3 px-4 font-semibold text-center">Total Sessions</th>
-                    <th className="py-3 px-4 font-semibold text-center">Attended</th>
-                    <th className="py-3 px-4 font-semibold text-center">Missed</th>
-                    <th className="py-3 px-4 font-semibold text-center">Percentage</th>
-                    <th className="py-3 px-4 font-semibold text-center">Status</th>
+                    <th className="py-3 px-4 font-semibold">Course & Code</th>
+                    <th className="py-3 px-3 font-semibold text-center">Sessions</th>
+                    <th className="py-3 px-3 font-semibold text-center">Missed</th>
+                    <th className="py-3 px-4 font-semibold text-center min-w-[200px]">Attendance Analytics</th>
+                    <th className="py-3 px-3 font-semibold text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-charcoal-border/50 text-xs">
+                <tbody className="divide-y divide-white/[0.06] text-xs">
                   {filteredSubjects.length > 0 ? (
                     filteredSubjects.map((s, idx) => {
                       const total = s.total || 0;
                       const attended = s.attended || 0;
-                      const pct = s.percentage || 0;
-                      const isEligible = pct >= 75;
                       const missed = Math.max(0, total - attended);
+                      const pct =
+                        s.percentage !== undefined
+                          ? s.percentage
+                          : total > 0
+                          ? Math.round((attended / total) * 100)
+                          : 100;
+                      const isEligible = pct >= 75;
+                      const isCritical = pct < 60 && total > 0;
+
+                      const barGradient =
+                        total === 0
+                          ? "bg-slate-700"
+                          : isEligible
+                          ? "bg-gradient-to-r from-teal-500 via-teal-400 to-teal-300"
+                          : isCritical
+                          ? "bg-gradient-to-r from-rose-600 via-rose-500 to-rose-400"
+                          : "bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300";
+
+                      const pillStyles =
+                        total === 0
+                          ? "bg-slate-800 text-slate-400 border-white/[0.08]"
+                          : isEligible
+                          ? "bg-teal-500/10 text-teal-300 border-teal-500/25"
+                          : isCritical
+                          ? "bg-rose-500/10 text-rose-300 border-rose-500/25"
+                          : "bg-amber-500/10 text-amber-300 border-amber-500/25";
+
+                      const fillWidth = total === 0 ? 0 : Math.min(100, Math.max(0, pct));
 
                       return (
                         <tr
                           key={s.subjectId || idx}
-                          className="hover:bg-charcoal-elevated/40 transition-colors"
+                          className="hover:bg-white/[0.02] transition-colors"
                         >
-                          <td className="py-3.5 px-4 font-medium">
-                            <div className="font-bold text-alice">{s.subjectName || "Subject"}</div>
-                            <div className="text-[11px] text-alice-dim font-mono">
-                              {s.subjectCode}
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-white line-clamp-1">{s.subjectName || "Subject"}</div>
+                            <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                              <span className="text-teal-400 font-semibold">{s.subjectCode}</span>
+                              <span className="mx-1 text-slate-600">•</span>
+                              <span>Sem {s.semester || 1} ({s.credits || 3} Cr)</span>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono">{total}</td>
-                          <td className="py-3.5 px-4 text-center font-mono text-downy font-semibold">
-                            {attended}
+                          <td className="py-3 px-3 text-center font-mono font-medium text-slate-200">
+                            {attended} / {total}
                           </td>
-                          <td className="py-3.5 px-4 text-center font-mono text-rose-400">
+                          <td className="py-3 px-3 text-center font-mono text-rose-400 font-medium">
                             {missed}
                           </td>
-                          <td className="py-3.5 px-4 text-center">
-                            <span
-                              className={`font-mono font-bold ${
-                                isEligible ? "text-downy" : "text-jonquil"
-                              }`}
-                            >
-                              {total === 0 ? "N/A" : `${pct}%`}
-                            </span>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-2.5">
+                              <div className="relative flex-1 h-2 rounded-full bg-[#131A29] border border-white/[0.05] overflow-visible">
+                                <div className="absolute inset-0 rounded-full overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${barGradient}`}
+                                    style={{ width: `${fillWidth}%` }}
+                                  />
+                                </div>
+                                <div
+                                  className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-300/80 ring-1 ring-[#0D121D]"
+                                  title="75% Requirement"
+                                />
+                              </div>
+                              <span
+                                className={`px-2 py-0.5 rounded-lg font-mono font-bold text-[11px] min-w-[55px] text-center border ${pillStyles}`}
+                              >
+                                {total === 0 ? "N/A" : `${pct % 1 === 0 ? pct : Number(pct).toFixed(2)}%`}
+                              </span>
+                            </div>
                           </td>
-                          <td className="py-3.5 px-4 text-center">
-                            <Badge variant={isEligible ? "downy" : "warning"}>
-                              {isEligible ? "ELIGIBLE" : "SHORTAGE"}
-                            </Badge>
+                          <td className="py-3 px-3 text-center">
+                            {total === 0 ? (
+                              <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400">
+                                None
+                              </span>
+                            ) : isEligible ? (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/25">
+                                <CheckCircle className="w-2.5 h-2.5" /> Eligible
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
+                                <AlertTriangle className="w-2.5 h-2.5 text-amber-400" /> Shortage
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );
                     })
                   ) : (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-alice-muted">
+                      <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
                         No attendance records found for this semester.
                       </td>
                     </tr>
