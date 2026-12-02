@@ -7,6 +7,10 @@ import {
   AcademicSession,
   Batch,
   Enrollment,
+  ClassSession,
+  Attendance,
+  Examination,
+  Marks,
 } from "../models/index.js";
 import ApiError from "../utils/ApiError.js";
 
@@ -97,11 +101,11 @@ export const createBatchService = async ({ departmentId, academicSessionId, seme
     throw new ApiError(400, "Academic session does not belong to the specified department.");
   }
 
-  const existing = await Batch.findOne({ departmentId, academicSessionId, semester: sem });
+  const existing = await Batch.findOne({ departmentId, academicSessionId });
   if (existing) {
     throw new ApiError(
       409,
-      `Semester ${sem} batch already exists for ${department.code} (${session.label}).`
+      `Semester ${existing.semester} batch already exists for ${department.code} (${session.label}). Delete the existing batch before creating a new one.`
     );
   }
 
@@ -150,6 +154,60 @@ export const createBatchService = async ({ departmentId, academicSessionId, seme
     .populate("subjects");
 
   return { batch: populated, updatedStudentsCount };
+};
+
+export const deleteBatchService = async (batchId) => {
+  const batch = await Batch.findById(batchId);
+  if (!batch) {
+    throw new ApiError(404, "Batch not found.");
+  }
+
+  const subjects = await Subject.find({ batchId: batch._id }).select("_id");
+  const subjectIds = subjects.map((s) => s._id);
+
+  const executeDelete = async (mongoSession = undefined) => {
+    const opt = mongoSession ? { session: mongoSession } : {};
+
+    if (subjectIds.length > 0) {
+      await Promise.all([
+        Faculty.updateMany(
+          { subjects: { $in: subjectIds } },
+          { $pull: { subjects: { $in: subjectIds } } },
+          opt
+        ),
+        Marks.deleteMany({ subjectId: { $in: subjectIds } }, opt),
+        Examination.deleteMany({ subjectId: { $in: subjectIds } }, opt),
+        Attendance.deleteMany({ subjectId: { $in: subjectIds } }, opt),
+        ClassSession.deleteMany({ subjectId: { $in: subjectIds } }, opt),
+        Enrollment.deleteMany(
+          { subjectId: { $in: subjectIds }, academicSessionId: batch.academicSessionId },
+          opt
+        ),
+        Subject.deleteMany({ batchId: batch._id }, opt),
+      ]);
+    }
+
+    await Batch.findByIdAndDelete(batch._id, opt);
+  };
+
+  const dbSession = await mongoose.startSession();
+  try {
+    await dbSession.withTransaction(async () => executeDelete(dbSession));
+  } catch (err) {
+    if (isTransactionUnsupportedError(err)) {
+      await executeDelete(undefined);
+    } else {
+      throw err;
+    }
+  } finally {
+    await dbSession.endSession();
+  }
+
+  return {
+    deletedBatchId: batch._id,
+    semester: batch.semester,
+    deletedSubjectsCount: subjectIds.length,
+  };
 };
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -207,8 +207,8 @@ export const AdminDashboard = () => {
                     u.role === "admin"
                       ? "downy"
                       : u.role === "faculty" || u.role === "hod"
-                      ? "melrose"
-                      : "jonquil";
+                        ? "melrose"
+                        : "jonquil";
 
                   const isAct = u.accountStatus === "active" || !u.accountStatus;
 

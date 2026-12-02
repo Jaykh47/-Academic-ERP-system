@@ -5,6 +5,7 @@ import { getPaginationParams, buildPaginationMeta } from "../utils/pagination.js
 import {
   getBatchesService,
   createBatchService,
+  deleteBatchService,
   createSubjectService,
   assignFacultyToSubjectService,
   enrollStudentService,
@@ -39,6 +40,22 @@ export const createBatch = async (req, res, next) => {
       new ApiResponse(
         201,
         `Semester ${result.batch.semester} batch created successfully. ${result.updatedStudentsCount} student(s) updated to Semester ${result.batch.semester}.`,
+        result
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const deleteBatch = async (req, res, next) => {
+  try {
+    const { batchId } = req.params;
+    const result = await deleteBatchService(batchId);
+    res.status(200).json(
+      new ApiResponse(
+        200,
+        `Semester ${result.semester} batch and its ${result.deletedSubjectsCount} subject(s) deleted successfully.`,
         result
       )
     );

@@ -2,6 +2,7 @@ import express from "express";
 import {
   getAllBatches,
   createBatch,
+  deleteBatch,
   createSubject,
   getAllSubjects,
   getSubjectById,
@@ -43,6 +44,12 @@ router.post(
   createBatchValidation,
   validate,
   createBatch
+);
+
+router.delete(
+  "/batches/:batchId",
+  authorize("admin"),
+  deleteBatch
 );
 
 // ── SUBJECTS ─────────────────────────────────────────────────────────────────

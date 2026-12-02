@@ -48,12 +48,11 @@ const batchSchema = new mongoose.Schema(
   }
 );
 
-// Only one Batch per (department, academicSession, semester)
+// Only ONE active Batch per Academic Session under a Department at a time
 batchSchema.index(
-  { departmentId: 1, academicSessionId: 1, semester: 1 },
+  { departmentId: 1, academicSessionId: 1 },
   { unique: true }
 );
-batchSchema.index({ academicSessionId: 1 });
 batchSchema.index({ isActive: 1 });
 
 const Batch = mongoose.model("Batch", batchSchema);

@@ -24,6 +24,7 @@ import {
   Search,
   AlertTriangle,
   XCircle,
+  Trash2,
 } from "lucide-react";
 
 const INITIAL_STUDENT_FORM = (year) => ({
@@ -79,6 +80,7 @@ export const AcademicSetupPage = () => {
   const [studentForm, setStudentForm] = useState(() => INITIAL_STUDENT_FORM(2026));
   const [excelFile, setExcelFile] = useState(null);
   const [excelSummary, setExcelSummary] = useState(null);
+  const [isDraggingExcel, setIsDraggingExcel] = useState(false);
   const [downloadingTemplate, setDownloadingTemplate] = useState(false);
 
   // Level 3 Batch Setup Modal State
@@ -87,6 +89,7 @@ export const AcademicSetupPage = () => {
   const [showAddSubjectBox, setShowAddSubjectBox] = useState(false);
   const [subjectForm, setSubjectForm] = useState(INITIAL_SUBJECT_FORM);
   const [createdBatchSubjects, setCreatedBatchSubjects] = useState([]);
+  const [batchToDelete, setBatchToDelete] = useState(null);
 
   // Assign Faculty Modal State
   const [assignTargetSubject, setAssignTargetSubject] = useState(null);
@@ -307,7 +310,19 @@ export const AcademicSetupPage = () => {
   const handleOpenExcelModal = () => {
     setExcelFile(null);
     setExcelSummary(null);
+    setIsDraggingExcel(false);
     setModalType("excelUpload");
+  };
+
+  const handleSelectExcelFile = (file) => {
+    if (!file) return;
+    const lower = (file.name || "").toLowerCase();
+    if (!lower.endsWith(".xlsx") && !lower.endsWith(".xls")) {
+      error("Unsupported file format. Please select or drop an .xlsx or .xls Excel file.");
+      return;
+    }
+    setExcelFile(file);
+    setExcelSummary(null);
   };
 
   // Submit Excel Bulk Upload
@@ -349,16 +364,35 @@ export const AcademicSetupPage = () => {
       setCreatedBatchSubjects(existingBatch.subjects || []);
       setShowAddSubjectBox(true);
     } else {
-      // Pick next unused semester 1..8
-      const usedSems = new Set(sessionBatches.map((b) => b.semester));
-      const nextSem = [1, 2, 3, 4, 5, 6, 7, 8].find((s) => !usedSems.has(s)) || 1;
-      setBatchSemester(nextSem);
+      if (sessionBatches.length >= 1) {
+        warning(
+          `Only one batch is allowed at a time under ${selectedSession?.label}. Delete the existing Semester ${sessionBatches[0].semester} batch first.`
+        );
+        return;
+      }
+      setBatchSemester(1);
       setActiveBatch(null);
       setCreatedBatchSubjects([]);
       setShowAddSubjectBox(false);
     }
     setSubjectForm(INITIAL_SUBJECT_FORM);
     setModalType("batch");
+  };
+
+  const handleDeleteBatchConfirm = async () => {
+    if (!batchToDelete || !selectedDept || !selectedSession) return;
+    try {
+      setSubmitting(true);
+      const res = await academicApi.deleteBatch(batchToDelete._id);
+      success(res?.message || `Semester ${batchToDelete.semester} batch deleted.`);
+      setBatchToDelete(null);
+      setModalType(null);
+      await loadSessionWorkspace(selectedDept._id, selectedSession._id);
+    } catch (err) {
+      error(formatApiError(err, "Failed to delete batch"));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Click "Add Subjects" inside Batch Modal: creates the Batch first if needed, then reveals Subject form
@@ -844,17 +878,23 @@ export const AcademicSetupPage = () => {
                   <div>
                     <h2 className="text-base font-bold text-white flex items-center gap-2">
                       <Layers className="w-4 h-4 text-jonquil" />
-                      Batch Setup & Curriculum ({sessionBatches.length})
+                      Batch Setup & Curriculum ({sessionBatches.length}/1)
                     </h2>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      Each Batch includes all {sessionStudents.length} active students in Session {selectedSession.label} and automatically updates their semester & subject enrollments.
+                      Only one active batch is allowed at a time in {selectedSession.label}. Delete the existing batch before creating a new semester batch.
                     </p>
                   </div>
 
                   <button
                     type="button"
+                    disabled={sessionBatches.length >= 1}
                     onClick={() => handleOpenBatchModal(null)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-jonquil text-charcoal font-bold text-xs uppercase tracking-wider hover:bg-jonquil-light shadow-md shadow-jonquil/20 cursor-pointer self-start"
+                    title={
+                      sessionBatches.length >= 1
+                        ? "Delete the existing batch first to create a new one"
+                        : "Create Semester Batch"
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-jonquil text-charcoal font-bold text-xs uppercase tracking-wider hover:bg-jonquil-light shadow-md shadow-jonquil/20 cursor-pointer self-start disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <Plus className="w-4 h-4" /> Create Batch
                   </button>
@@ -862,7 +902,7 @@ export const AcademicSetupPage = () => {
 
                 {sessionBatches.length === 0 ? (
                   <div className="py-10 text-center text-xs text-slate-400">
-                    No batches created for Session {selectedSession.label} yet. Click{" "}
+                    No batch created for Session {selectedSession.label} yet. Click{" "}
                     <span className="text-jonquil font-semibold">Create Batch</span> to configure Semester 1 subjects.
                   </div>
                 ) : (
@@ -881,13 +921,25 @@ export const AcademicSetupPage = () => {
                               {batch.subjects?.length || 0} Subject(s) • {batch.sessionStudentCount || sessionStudents.length} Session Student(s)
                             </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenBatchModal(batch)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-downy/15 border border-downy/30 hover:bg-downy/25 text-downy text-xs font-bold cursor-pointer self-start"
-                          >
-                            <Plus className="w-3.5 h-3.5" /> Add Subjects
-                          </button>
+                          <div className="flex items-center gap-2 self-start">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenBatchModal(batch)}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-downy/15 border border-downy/30 hover:bg-downy/25 text-downy text-xs font-bold cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Add Subjects
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBatchToDelete(batch);
+                                setModalType("confirmDeleteBatch");
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-rose-300 text-xs font-bold cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" /> Delete Batch
+                            </button>
+                          </div>
                         </div>
 
                         {(!batch.subjects || batch.subjects.length === 0) ? (
@@ -1284,24 +1336,81 @@ export const AcademicSetupPage = () => {
           </div>
 
           <form onSubmit={handleBulkExcelUpload} className="space-y-4">
-            <label className="block border-2 border-dashed border-white/[0.12] hover:border-indigo-400/60 rounded-xl p-6 text-center cursor-pointer bg-[#080C14]/60 transition-colors">
-              <Upload className="w-7 h-7 text-indigo-400 mx-auto mb-2" />
-              <div className="text-xs font-semibold text-white">
-                {excelFile ? excelFile.name : "Click to select filled Excel file (.xlsx or .xls)"}
-              </div>
-              <div className="text-[11px] text-slate-500 mt-1">
-                Required columns: Full Name, Email, Password, Roll Number, Enrollment Number, Admission Year (+ optional Phone Number, Guardian Name)
-              </div>
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                onChange={(e) => {
-                  setExcelFile(e.target.files?.[0] || null);
-                  setExcelSummary(null);
-                }}
-                className="hidden"
-              />
-            </label>
+            <div
+              onDragEnter={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDraggingExcel(true);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+                if (!isDraggingExcel) setIsDraggingExcel(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.currentTarget.contains(e.relatedTarget)) {
+                  setIsDraggingExcel(false);
+                }
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setIsDraggingExcel(false);
+                const droppedFile = e.dataTransfer?.files?.[0];
+                if (droppedFile) {
+                  handleSelectExcelFile(droppedFile);
+                }
+              }}
+              className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${
+                isDraggingExcel
+                  ? "border-indigo-400 bg-indigo-500/15 shadow-[0_0_20px_rgba(129,140,248,0.2)]"
+                  : "border-white/[0.12] hover:border-indigo-400/60 bg-[#080C14]/60"
+              }`}
+            >
+              <label className="block cursor-pointer">
+                <Upload className={`w-7 h-7 mx-auto mb-2 ${isDraggingExcel ? "text-indigo-300 scale-110" : "text-indigo-400"} transition-transform`} />
+                <div className="text-xs font-semibold text-white">
+                  {excelFile ? (
+                    <span className="text-teal-300">
+                      {excelFile.name} ({Math.max(1, Math.round(excelFile.size / 1024))} KB)
+                    </span>
+                  ) : isDraggingExcel ? (
+                    <span className="text-indigo-300">Drop your Excel file here...</span>
+                  ) : (
+                    "Drag & drop Excel file here, or click to browse (.xlsx or .xls)"
+                  )}
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1">
+                  Required columns: Full Name, Email, Password, Roll Number, Enrollment Number, Admission Year (+ optional Phone Number, Guardian Name)
+                </div>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0];
+                    if (picked) handleSelectExcelFile(picked);
+                    e.target.value = "";
+                  }}
+                  className="hidden"
+                />
+              </label>
+
+              {excelFile && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExcelFile(null);
+                    setExcelSummary(null);
+                  }}
+                  className="mt-2.5 text-[11px] font-mono text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                >
+                  Clear selected file
+                </button>
+              )}
+            </div>
 
             <div className="flex justify-end gap-2">
               <button
@@ -1637,6 +1746,60 @@ export const AcademicSetupPage = () => {
             </button>
           </div>
         </form>
+      </Modal>
+      {/* ═══════════════════════════════════════════════════════════════════════ */}
+      {/* MODAL 7: CONFIRM DELETE BATCH                                          */}
+      {/* ═══════════════════════════════════════════════════════════════════════ */}
+      <Modal
+        isOpen={modalType === "confirmDeleteBatch" && Boolean(batchToDelete)}
+        onClose={() => {
+          setModalType(null);
+          setBatchToDelete(null);
+        }}
+        title="Delete Existing Batch"
+        subtitle={
+          batchToDelete
+            ? `${selectedDept?.code} • ${selectedSession?.label} • Semester ${batchToDelete.semester}`
+            : ""
+        }
+      >
+        <div className="space-y-4">
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 space-y-1.5">
+            <div className="font-bold text-rose-300 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4" />
+              Confirm Batch Deletion
+            </div>
+            <p className="leading-relaxed">
+              Deleting <strong>Semester {batchToDelete?.semester} Batch</strong> will remove the batch, its{" "}
+              <strong>{batchToDelete?.subjects?.length || 0} subject(s)</strong>, and their course enrollments/records so you can create a new batch under{" "}
+              <strong>{selectedSession?.label}</strong>.
+            </p>
+            <p className="text-teal-300 font-medium">
+              All {sessionStudents.length} student account(s) under {selectedSession?.label} will remain safe in the session.
+            </p>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setModalType(null);
+                setBatchToDelete(null);
+              }}
+              className="px-4 py-2 rounded-xl bg-charcoal-elevated text-alice-muted text-xs font-bold cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleDeleteBatchConfirm}
+              className="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs uppercase cursor-pointer disabled:opacity-50"
+            >
+              {submitting ? "Deleting..." : "Delete Batch"}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

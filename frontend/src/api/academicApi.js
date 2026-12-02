@@ -12,6 +12,11 @@ export const academicApi = {
     return res.data;
   },
 
+  deleteBatch: async (batchId) => {
+    const res = await axiosClient.delete(`/academic/batches/${batchId}`);
+    return res.data;
+  },
+
   // Subjects
   getSubjects: async (params = {}) => {
     const res = await axiosClient.get("/academic/subjects", { params });
