@@ -20,7 +20,7 @@ export const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [studentsCount, setStudentsCount] = useState(0);
   const [facultyCount, setFacultyCount] = useState(0);
-  const [deptsCount, setDeptsCount] = useState(0);
+  const [departments, setDepartments] = useState([]);
   const [sessions, setSessions] = useState([]);
   const [recentUsers, setRecentUsers] = useState([]);
 
@@ -28,24 +28,30 @@ export const AdminDashboard = () => {
     const fetchAdminStats = async () => {
       try {
         setLoading(true);
-        const [usersRes, deptsRes, sessRes] = await Promise.allSettled([
+        const [usersRes, studRes, facRes, deptsRes, sessRes] = await Promise.allSettled([
           adminApi.getUsers({ limit: 6 }),
+          adminApi.getStudents({ limit: 1 }),
+          adminApi.getFaculty({ limit: 1 }),
           adminApi.getDepartments(),
           adminApi.getSessions(),
         ]);
 
         if (usersRes.status === "fulfilled") {
-          const uData = usersRes.value?.data;
-          setRecentUsers(uData?.users || []);
-          const students = uData?.users?.filter((u) => u.role === "student").length || 48;
-          const faculty = uData?.users?.filter((u) => u.role === "faculty" || u.role === "hod").length || 13;
-          setStudentsCount(students);
-          setFacultyCount(faculty);
+          setRecentUsers(usersRes.value?.data?.users || []);
+        }
+
+        if (studRes.status === "fulfilled") {
+          const sData = studRes.value?.data;
+          setStudentsCount(sData?.pagination?.total ?? sData?.students?.length ?? 0);
+        }
+
+        if (facRes.status === "fulfilled") {
+          const fData = facRes.value?.data;
+          setFacultyCount(fData?.pagination?.total ?? fData?.faculty?.length ?? 0);
         }
 
         if (deptsRes.status === "fulfilled") {
-          const depts = deptsRes.value?.data?.departments || [];
-          setDeptsCount(depts.length);
+          setDepartments(deptsRes.value?.data?.departments || []);
         }
 
         if (sessRes.status === "fulfilled") {
@@ -119,41 +125,45 @@ export const AdminDashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Students"
-          value={studentsCount || 48}
+          value={studentsCount}
           subvalue="Enrolled students"
           icon={GraduationCap}
           accent="jonquil"
-          trend="Enrolled"
-          trendType="up"
+          trend={studentsCount > 0 ? "Enrolled" : "Empty"}
+          trendType={studentsCount > 0 ? "up" : "neutral"}
         />
 
         <StatCard
           title="Faculty Members"
-          value={facultyCount || 13}
+          value={facultyCount}
           subvalue="Teachers & HODs"
           icon={Briefcase}
           accent="melrose"
-          trend="Active"
+          trend={facultyCount > 0 ? "Active" : "Empty"}
           trendType="neutral"
         />
 
         <StatCard
           title="Departments"
-          value={deptsCount || 3}
-          subvalue="BCA, BBA, BSCIT"
+          value={departments.length}
+          subvalue={
+            departments.length > 0
+              ? departments.map((d) => d.code).join(", ")
+              : "No departments created"
+          }
           icon={BookOpen}
           accent="downy"
-          trend="Active Programs"
+          trend={departments.length > 0 ? "Active Programs" : "Setup Required"}
           trendType="neutral"
         />
 
         <StatCard
           title="Academic Sessions"
-          value={sessions.length || 0}
-          subvalue={currentSession?.label || currentSession?.name || "Configured"}
+          value={sessions.length}
+          subvalue={currentSession?.label || currentSession?.name || "No sessions created"}
           icon={Calendar}
           accent="jonquil"
-          trend={currentSession ? "Current Term" : "Configured"}
+          trend={currentSession ? "Current Term" : "Not Configured"}
           trendType="neutral"
         />
       </div>

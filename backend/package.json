@@ -9,6 +9,7 @@
     "dev": "nodemon src/server.js",
     "seed": "node src/scripts/seedDatabase.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:reset": "node src/scripts/resetKeepAdmin.js",
     "test": "node tests/runAllTests.js"
   },
   "keywords": [
