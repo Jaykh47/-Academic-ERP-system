@@ -3,19 +3,8 @@ import mongoose from "mongoose";
 /**
  * SUBJECT SCHEMA
  *
- * A subject is a course taught in a specific department and semester.
- * Example: "Database Management Systems" taught in BCA Semester 3.
- *
- * Key design decisions:
- * - subjectCode must be unique within a department+semester combination.
- *   The same subject code could theoretically exist in a different dept,
- *   so we enforce uniqueness as a compound index, not a field-level unique.
- * - subjectType differentiates theory, practical, and project subjects
- *   (they may have different attendance and marks policies).
- * - assignedFaculty references the Faculty document of whoever currently
- *   teaches this subject.
- * - credits is important for GPA calculation in future phases.
- * - totalClasses is not stored here — it is calculated from ClassSession records.
+ * A subject belongs to a specific Department, Academic Session, Batch, and Semester.
+ * Example: "Database Management Systems" taught in BCA (2026-2027) Batch Semester 1.
  */
 
 const SUBJECT_TYPES = ["theory", "practical", "project", "seminar"];
@@ -43,6 +32,18 @@ const subjectSchema = new mongoose.Schema(
       required: [true, "Department is required"],
     },
 
+    academicSessionId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "AcademicSession",
+      required: [true, "Academic session is required"],
+    },
+
+    batchId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Batch",
+      required: [true, "Batch is required"],
+    },
+
     semester: {
       type: Number,
       required: [true, "Semester is required"],
@@ -67,7 +68,7 @@ const subjectSchema = new mongoose.Schema(
       default: "theory",
     },
 
-    // The faculty member currently assigned to teach this subject
+    // Faculty member assigned to teach this batch subject
     assignedFaculty: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Faculty",
@@ -90,20 +91,11 @@ const subjectSchema = new mongoose.Schema(
   }
 );
 
-// ─────────────────────────────────────────────────────────────────────────────
-// INDEXES
-// ─────────────────────────────────────────────────────────────────────────────
-
-// A subject code must be unique within a department.
-// (Two departments could theoretically reuse the same code — unlikely but allowed.)
-subjectSchema.index({ code: 1, departmentId: 1 }, { unique: true });
-
-// Most common query pattern: "fetch all subjects for Dept X, Semester Y"
-subjectSchema.index({ departmentId: 1, semester: 1 });
-
-subjectSchema.index({ assignedFaculty: 1 }); // "which subjects does this faculty teach?"
+// Subject code is unique within a specific Batch
+subjectSchema.index({ code: 1, batchId: 1 }, { unique: true });
+subjectSchema.index({ departmentId: 1, academicSessionId: 1, semester: 1 });
+subjectSchema.index({ assignedFaculty: 1 });
 subjectSchema.index({ isActive: 1 });
 
 const Subject = mongoose.model("Subject", subjectSchema);
 export default Subject;
-

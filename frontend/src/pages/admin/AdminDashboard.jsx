@@ -82,7 +82,7 @@ export const AdminDashboard = () => {
               {currentSession && (
                 <>
                   <span className="text-slate-600">•</span>
-                  <span className="text-teal-400 font-semibold">{currentSession.name}</span>
+                  <span className="text-teal-400 font-semibold">{currentSession.label || currentSession.name}</span>
                 </>
               )}
             </div>
@@ -149,8 +149,8 @@ export const AdminDashboard = () => {
 
         <StatCard
           title="Academic Sessions"
-          value={sessions.length || 3}
-          subvalue={currentSession?.name || "AY 2024-2025"}
+          value={sessions.length || 0}
+          subvalue={currentSession?.label || currentSession?.name || "Configured"}
           icon={Calendar}
           accent="jonquil"
           trend={currentSession ? "Current Term" : "Configured"}

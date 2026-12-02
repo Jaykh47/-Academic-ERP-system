@@ -1,5 +1,6 @@
 import { validationResult, body, param, query } from "express-validator";
 import ApiError from "../utils/ApiError.js";
+import { validateAndNormalizeStudentPayload } from "../utils/studentValidator.js";
 
 /**
  * VALIDATION MIDDLEWARE
@@ -130,61 +131,34 @@ export const createUserValidation = [
 
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STUDENT CREATION VALIDATION (admin only)
+// STUDENT CREATION VALIDATION (admin only — shared rules with Excel import)
 // ─────────────────────────────────────────────────────────────────────────────
 export const createStudentValidation = [
-  body("name")
-    .trim()
-    .notEmpty().withMessage("Name is required")
-    .isLength({ min: 2, max: 100 }).withMessage("Name must be 2–100 characters"),
-
-  body("email")
-    .trim()
-    .notEmpty().withMessage("Email is required")
-    .isEmail().withMessage("Please provide a valid email address")
-    .normalizeEmail(),
-
-  body("password")
-    .notEmpty().withMessage("Password is required")
-    .isLength({ min: 8 }).withMessage("Password must be at least 8 characters"),
-
-  body("rollNumber")
-    .trim()
-    .notEmpty().withMessage("Roll number is required")
-    .isLength({ max: 20 }).withMessage("Roll number must not exceed 20 characters"),
-
-  body("enrollmentNumber")
-    .trim()
-    .notEmpty().withMessage("Enrollment number is required"),
-
   body("departmentId")
     .notEmpty().withMessage("Department is required")
     .isMongoId().withMessage("Invalid department ID"),
 
   body("admissionSessionId")
-    .notEmpty().withMessage("Admission session is required")
+    .notEmpty().withMessage("Academic session is required")
     .isMongoId().withMessage("Invalid academic session ID"),
 
-  body("admissionYear")
-    .notEmpty().withMessage("Admission year is required")
-    .isInt({ min: 2000, max: new Date().getFullYear() + 1 })
-    .withMessage("Please provide a valid admission year"),
-
   body("currentSemester")
-    .notEmpty().withMessage("Current semester is required")
+    .optional()
     .isInt({ min: 1, max: 8 }).withMessage("Semester must be between 1 and 8"),
 
-  body("phone")
-    .optional()
-    .matches(/^[0-9]{10}$/).withMessage("Phone number must be exactly 10 digits"),
-
-  body("guardianPhone")
-    .optional()
-    .matches(/^[0-9]{10}$/).withMessage("Guardian phone must be exactly 10 digits"),
-
-  body("dateOfBirth")
-    .optional()
-    .isISO8601().withMessage("Date of birth must be a valid date (YYYY-MM-DD)"),
+  // Apply identical 8-field validation & normalization as Excel bulk upload
+  (req, res, next) => {
+    const result = validateAndNormalizeStudentPayload(req.body);
+    if (!result.valid) {
+      return next(new ApiError(422, "Validation failed", result.errors));
+    }
+    req.body = {
+      ...req.body,
+      ...result.normalized,
+      currentSemester: req.body.currentSemester ? parseInt(req.body.currentSemester, 10) : 1,
+    };
+    next();
+  },
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -256,6 +230,10 @@ export const createDepartmentValidation = [
 // ACADEMIC SESSION CREATION VALIDATION
 // ─────────────────────────────────────────────────────────────────────────────
 export const createSessionValidation = [
+  body("departmentId")
+    .notEmpty().withMessage("Department is required")
+    .isMongoId().withMessage("Invalid department ID"),
+
   body("label")
     .customSanitizer((value, { req }) => {
       const raw = value || req.body.name || "";
@@ -280,8 +258,22 @@ export const createSessionValidation = [
 ];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SUBJECT CREATION VALIDATION
+// BATCH & BATCH SUBJECT VALIDATION
 // ─────────────────────────────────────────────────────────────────────────────
+export const createBatchValidation = [
+  body("departmentId")
+    .notEmpty().withMessage("Department is required")
+    .isMongoId().withMessage("Invalid department ID"),
+
+  body("academicSessionId")
+    .notEmpty().withMessage("Academic session is required")
+    .isMongoId().withMessage("Invalid academic session ID"),
+
+  body("semester")
+    .notEmpty().withMessage("Semester is required")
+    .isInt({ min: 1, max: 8 }).withMessage("Semester must be between 1 and 8"),
+];
+
 export const createSubjectValidation = [
   body("name")
     .trim()
@@ -298,6 +290,14 @@ export const createSubjectValidation = [
     .notEmpty().withMessage("Department is required")
     .isMongoId().withMessage("Invalid department ID"),
 
+  body("academicSessionId")
+    .notEmpty().withMessage("Academic session is required")
+    .isMongoId().withMessage("Invalid academic session ID"),
+
+  body("batchId")
+    .notEmpty().withMessage("Batch is required")
+    .isMongoId().withMessage("Invalid batch ID"),
+
   body("semester")
     .notEmpty().withMessage("Semester is required")
     .isInt({ min: 1, max: 8 }).withMessage("Semester must be between 1 and 8"),
@@ -312,7 +312,7 @@ export const createSubjectValidation = [
     .withMessage("Subject type must be theory, practical, project, or seminar"),
 
   body("assignedFaculty")
-    .optional()
+    .optional({ checkFalsy: true })
     .isMongoId().withMessage("Invalid faculty ID"),
 
   body("description")

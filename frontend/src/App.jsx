@@ -13,7 +13,6 @@ import { StudentDashboard } from "./pages/student/StudentDashboard";
 import { StudentAttendance } from "./pages/student/StudentAttendance";
 import { StudentPerformance } from "./pages/student/StudentPerformance";
 import { StudentNotifications } from "./pages/student/StudentNotifications";
-import { StudentEnrollmentPage } from "./pages/student/StudentEnrollmentPage";
 
 // Faculty & HOD Pages
 import { FacultyDashboard } from "./pages/faculty/FacultyDashboard";
@@ -53,7 +52,6 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route path="/student" element={<StudentDashboard />} />
                 <Route path="/student/profile" element={<ProfilePage />} />
-                <Route path="/student/enrollment" element={<StudentEnrollmentPage />} />
                 <Route path="/student/attendance" element={<StudentAttendance />} />
                 <Route path="/student/performance" element={<StudentPerformance />} />
                 <Route path="/student/notifications" element={<StudentNotifications />} />

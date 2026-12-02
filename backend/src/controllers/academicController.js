@@ -3,32 +3,62 @@ import ApiResponse from "../utils/ApiResponse.js";
 import ApiError from "../utils/ApiError.js";
 import { getPaginationParams, buildPaginationMeta } from "../utils/pagination.js";
 import {
+  getBatchesService,
+  createBatchService,
   createSubjectService,
   assignFacultyToSubjectService,
   enrollStudentService,
   batchEnrollSemesterService,
   getEnrolledStudentsForSubjectService,
   getEnrolledSubjectsForStudentService,
-  getEnrollmentTimelineService,
-  getAvailableSubjectsForStudentService,
-  selfEnrollStudentService,
-  selfDropSubjectService,
   getMyAssignedSubjectsService,
 } from "../services/academicService.js";
 
 /**
  * ACADEMIC CONTROLLER
  *
- * Exposes endpoints for managing courses, course instructors,
- * and academic enrollment.
+ * Manages Batches, Subjects, Faculty Assignment, and Student Enrollment views.
  */
+
+// ── BATCHES ──────────────────────────────────────────────────────────────────
+
+export const getAllBatches = async (req, res, next) => {
+  try {
+    const { departmentId, academicSessionId } = req.query;
+    const batches = await getBatchesService({ departmentId, academicSessionId });
+    res.status(200).json(new ApiResponse(200, "Batches fetched successfully.", { batches }));
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const createBatch = async (req, res, next) => {
+  try {
+    const result = await createBatchService(req.body);
+    res.status(201).json(
+      new ApiResponse(
+        201,
+        `Semester ${result.batch.semester} batch created successfully. ${result.updatedStudentsCount} student(s) updated to Semester ${result.batch.semester}.`,
+        result
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+};
 
 // ── SUBJECTS ─────────────────────────────────────────────────────────────────
 
 export const createSubject = async (req, res, next) => {
   try {
-    const subject = await createSubjectService(req.body);
-    res.status(201).json(new ApiResponse(201, "Subject created successfully.", { subject }));
+    const result = await createSubjectService(req.body);
+    res.status(201).json(
+      new ApiResponse(
+        201,
+        `Subject created and ${result.enrolledStudentsCount} session student(s) enrolled automatically.`,
+        result
+      )
+    );
   } catch (error) {
     next(error);
   }
@@ -37,11 +67,13 @@ export const createSubject = async (req, res, next) => {
 export const getAllSubjects = async (req, res, next) => {
   try {
     const { page, limit, skip } = getPaginationParams(req.query);
-    const { departmentId, semester, search, subjectType } = req.query;
+    const { departmentId, academicSessionId, batchId, semester, search, subjectType } = req.query;
 
     const filter = { isActive: true };
     if (departmentId) filter.departmentId = departmentId;
-    if (semester) filter.semester = parseInt(semester);
+    if (academicSessionId) filter.academicSessionId = academicSessionId;
+    if (batchId) filter.batchId = batchId;
+    if (semester) filter.semester = parseInt(semester, 10);
     if (subjectType) filter.subjectType = subjectType;
     if (search && search.trim()) {
       filter.$or = [
@@ -53,6 +85,8 @@ export const getAllSubjects = async (req, res, next) => {
     const [subjects, total] = await Promise.all([
       Subject.find(filter)
         .populate("departmentId", "name code")
+        .populate("academicSessionId", "label")
+        .populate("batchId", "semester")
         .populate({
           path: "assignedFaculty",
           select: "employeeId designation userId",
@@ -80,6 +114,8 @@ export const getSubjectById = async (req, res, next) => {
     const { subjectId } = req.params;
     const subject = await Subject.findById(subjectId)
       .populate("departmentId", "name code")
+      .populate("academicSessionId", "label")
+      .populate("batchId", "semester")
       .populate({
         path: "assignedFaculty",
         select: "employeeId designation userId",
@@ -108,6 +144,8 @@ export const updateSubject = async (req, res, next) => {
       runValidators: true,
     })
       .populate("departmentId", "name code")
+      .populate("academicSessionId", "label")
+      .populate("batchId", "semester")
       .populate({
         path: "assignedFaculty",
         select: "employeeId designation userId",
@@ -137,7 +175,7 @@ export const assignFaculty = async (req, res, next) => {
   }
 };
 
-// ── ENROLLMENT ───────────────────────────────────────────────────────────────
+// ── ENROLLMENT (READ + ADMIN BATCH ENROLLMENT) ───────────────────────────────
 
 export const enrollSingleStudent = async (req, res, next) => {
   try {
@@ -181,7 +219,10 @@ export const getMyEnrolledSubjects = async (req, res, next) => {
     if (!student) throw new ApiError(404, "Student profile not found.");
 
     const { academicSessionId } = req.query;
-    const enrollments = await getEnrolledSubjectsForStudentService(student._id, academicSessionId);
+    const enrollments = await getEnrolledSubjectsForStudentService(
+      student._id,
+      academicSessionId || student.admissionSessionId
+    );
 
     res.status(200).json(
       new ApiResponse(200, "Enrolled subjects fetched successfully.", {
@@ -212,46 +253,6 @@ export const getStudentEnrolledSubjects = async (req, res, next) => {
   }
 };
 
-// ── DIGICAMPUS COURSE REGISTRATION & TIMELINE ───────────────────────────────
-
-export const getEnrollmentWindow = async (req, res, next) => {
-  try {
-    const timeline = await getEnrollmentTimelineService();
-    res.status(200).json(new ApiResponse(200, "Enrollment window retrieved.", timeline));
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const getAvailableSubjects = async (req, res, next) => {
-  try {
-    const data = await getAvailableSubjectsForStudentService(req.user._id);
-    res.status(200).json(new ApiResponse(200, "Available subjects retrieved successfully.", data));
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const selfEnrollSubjects = async (req, res, next) => {
-  try {
-    const { subjectIds } = req.body;
-    const result = await selfEnrollStudentService(req.user._id, subjectIds);
-    res.status(200).json(new ApiResponse(200, "Subjects enrolled successfully.", result));
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const selfDropSubject = async (req, res, next) => {
-  try {
-    const { subjectId } = req.params;
-    const result = await selfDropSubjectService(req.user._id, subjectId);
-    res.status(200).json(new ApiResponse(200, "Subject dropped successfully.", result));
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const getMyAssignedSubjects = async (req, res, next) => {
   try {
     const subjects = await getMyAssignedSubjectsService(req.user);
@@ -260,5 +261,3 @@ export const getMyAssignedSubjects = async (req, res, next) => {
     next(error);
   }
 };
-
-

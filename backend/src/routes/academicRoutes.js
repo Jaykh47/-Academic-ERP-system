@@ -1,5 +1,7 @@
 import express from "express";
 import {
+  getAllBatches,
+  createBatch,
   createSubject,
   getAllSubjects,
   getSubjectById,
@@ -10,16 +12,13 @@ import {
   getEnrolledStudents,
   getMyEnrolledSubjects,
   getStudentEnrolledSubjects,
-  getEnrollmentWindow,
-  getAvailableSubjects,
-  selfEnrollSubjects,
-  selfDropSubject,
   getMyAssignedSubjects,
 } from "../controllers/academicController.js";
 import { getAllSessions } from "../controllers/adminController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorize } from "../middleware/roleMiddleware.js";
 import {
+  createBatchValidation,
   createSubjectValidation,
   assignFacultyValidation,
   enrollStudentValidation,
@@ -29,8 +28,22 @@ import {
 
 const router = express.Router();
 
-// All academic routes require authentication
 router.use(protect);
+
+// ── BATCHES ──────────────────────────────────────────────────────────────────
+router.get(
+  "/batches",
+  authorize("admin", "hod", "faculty"),
+  getAllBatches
+);
+
+router.post(
+  "/batches",
+  authorize("admin"),
+  createBatchValidation,
+  validate,
+  createBatch
+);
 
 // ── SUBJECTS ─────────────────────────────────────────────────────────────────
 router.post(
@@ -67,7 +80,7 @@ router.post(
   assignFaculty
 );
 
-// ── ENROLLMENT ───────────────────────────────────────────────────────────────
+// ── ENROLLMENT (Read & Admin Batch Sync) ─────────────────────────────────────
 router.post(
   "/enrollments",
   authorize("admin"),
@@ -102,35 +115,11 @@ router.get(
   getStudentEnrolledSubjects
 );
 
-// ── DIGICAMPUS COURSE REGISTRATION & TIMELINE ───────────────────────────────
-router.get(
-  "/enrollment-window",
-  authorize("admin", "hod", "faculty", "student"),
-  getEnrollmentWindow
-);
-
+// ── SESSIONS & FACULTY SUBJECT ISOLATION ─────────────────────────────────────
 router.get(
   "/sessions",
   authorize("admin", "hod", "faculty", "student"),
   getAllSessions
-);
-
-router.get(
-  "/available-subjects",
-  authorize("student"),
-  getAvailableSubjects
-);
-
-router.post(
-  "/enrollments/self",
-  authorize("student"),
-  selfEnrollSubjects
-);
-
-router.delete(
-  "/enrollments/self/:subjectId",
-  authorize("student"),
-  selfDropSubject
 );
 
 router.get(
@@ -140,4 +129,3 @@ router.get(
 );
 
 export default router;
-

@@ -1,9 +1,11 @@
+import mongoose from "mongoose";
 import {
   Subject,
   Department,
   Faculty,
   Student,
   AcademicSession,
+  Batch,
   Enrollment,
 } from "../models/index.js";
 import ApiError from "../utils/ApiError.js";
@@ -11,20 +13,155 @@ import ApiError from "../utils/ApiError.js";
 /**
  * ACADEMIC SERVICE
  *
- * Encapsulates core academic domain logic:
- * - Subject creation and management
- * - Bidirectional faculty-subject assignment
- * - Individual and cohort/batch student enrollment
+ * Manages:
+ * - Semester Batches under (Department -> AcademicSession)
+ * - Automatic student semester progression + enrollment when Batches/Subjects are created
+ * - Subject creation within a Batch
+ * - Faculty assignment per Batch Subject
  */
 
+const isTransactionUnsupportedError = (err) => {
+  const msg = (err?.message || "").toLowerCase();
+  return (
+    err?.code === 20 ||
+    err?.code === 263 ||
+    msg.includes("transaction numbers are only allowed on a replica set") ||
+    msg.includes("does not support transactions") ||
+    msg.includes("does not support retryable writes") ||
+    msg.includes("retrywrites")
+  );
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
-// CREATE SUBJECT
+// BATCHES (Semester 1..8 cohorts inside an Academic Session)
+// ─────────────────────────────────────────────────────────────────────────────
+export const getBatchesService = async ({ departmentId, academicSessionId } = {}) => {
+  const filter = { isActive: true };
+  if (departmentId) filter.departmentId = departmentId;
+  if (academicSessionId) filter.academicSessionId = academicSessionId;
+
+  const batches = await Batch.find(filter)
+    .populate("departmentId", "name code")
+    .populate("academicSessionId", "label startDate endDate isCurrent")
+    .populate({
+      path: "subjects",
+      match: { isActive: true },
+      populate: {
+        path: "assignedFaculty",
+        select: "employeeId designation userId",
+        populate: { path: "userId", select: "name email" },
+      },
+    })
+    .sort({ semester: 1 });
+
+  // Attach student counts for each session
+  const sessionIds = [...new Set(batches.map((b) => b.academicSessionId?._id?.toString()).filter(Boolean))];
+  const studentCounts = await Student.aggregate([
+    {
+      $match: {
+        admissionSessionId: { $in: sessionIds.map((id) => new mongoose.Types.ObjectId(id)) },
+        status: "active",
+      },
+    },
+    {
+      $group: {
+        _id: "$admissionSessionId",
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+
+  const countMap = new Map(studentCounts.map((c) => [c._id.toString(), c.count]));
+
+  return batches.map((b) => {
+    const obj = b.toObject();
+    const sessId = obj.academicSessionId?._id?.toString();
+    return {
+      ...obj,
+      sessionStudentCount: sessId ? countMap.get(sessId) || 0 : 0,
+    };
+  });
+};
+
+export const createBatchService = async ({ departmentId, academicSessionId, semester }) => {
+  const sem = parseInt(semester, 10);
+
+  const [department, session] = await Promise.all([
+    Department.findOne({ _id: departmentId, isActive: true }),
+    AcademicSession.findOne({ _id: academicSessionId, isActive: true }),
+  ]);
+
+  if (!department) throw new ApiError(404, "Department not found or is inactive.");
+  if (!session) throw new ApiError(404, "Academic session not found or is inactive.");
+  if (session.departmentId.toString() !== department._id.toString()) {
+    throw new ApiError(400, "Academic session does not belong to the specified department.");
+  }
+
+  const existing = await Batch.findOne({ departmentId, academicSessionId, semester: sem });
+  if (existing) {
+    throw new ApiError(
+      409,
+      `Semester ${sem} batch already exists for ${department.code} (${session.label}).`
+    );
+  }
+
+  let batch;
+  let updatedStudentsCount = 0;
+
+  const execute = async (mongoSession = undefined) => {
+    const [created] = await Batch.create(
+      [
+        {
+          departmentId,
+          academicSessionId,
+          semester: sem,
+          subjects: [],
+        },
+      ],
+      mongoSession ? { session: mongoSession } : {}
+    );
+    batch = created;
+
+    // Progress all active students in this Academic Session to the new semester
+    const updateRes = await Student.updateMany(
+      { departmentId, admissionSessionId: academicSessionId, status: "active" },
+      { $set: { currentSemester: sem } },
+      mongoSession ? { session: mongoSession } : {}
+    );
+    updatedStudentsCount = updateRes.modifiedCount || updateRes.matchedCount || 0;
+  };
+
+  const dbSession = await mongoose.startSession();
+  try {
+    await dbSession.withTransaction(async () => execute(dbSession));
+  } catch (err) {
+    if (isTransactionUnsupportedError(err)) {
+      await execute(undefined);
+    } else {
+      throw err;
+    }
+  } finally {
+    await dbSession.endSession();
+  }
+
+  const populated = await Batch.findById(batch._id)
+    .populate("departmentId", "name code")
+    .populate("academicSessionId", "label")
+    .populate("subjects");
+
+  return { batch: populated, updatedStudentsCount };
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CREATE SUBJECT INSIDE A BATCH (Auto-enrolls all session students)
 // ─────────────────────────────────────────────────────────────────────────────
 export const createSubjectService = async (data) => {
   const {
     name,
     code,
     departmentId,
+    academicSessionId,
+    batchId,
     semester,
     credits,
     subjectType,
@@ -32,58 +169,109 @@ export const createSubjectService = async (data) => {
     description,
   } = data;
 
-  // 1. Verify department exists and is active
-  const department = await Department.findOne({ _id: departmentId, isActive: true });
-  if (!department) {
-    throw new ApiError(404, "Department not found or is inactive.");
+  const [department, session, batch] = await Promise.all([
+    Department.findOne({ _id: departmentId, isActive: true }),
+    AcademicSession.findOne({ _id: academicSessionId, isActive: true }),
+    Batch.findOne({ _id: batchId, isActive: true }),
+  ]);
+
+  if (!department) throw new ApiError(404, "Department not found or is inactive.");
+  if (!session) throw new ApiError(404, "Academic session not found or is inactive.");
+  if (!batch) throw new ApiError(404, "Batch not found or is inactive.");
+
+  if (
+    batch.departmentId.toString() !== department._id.toString() ||
+    batch.academicSessionId.toString() !== session._id.toString()
+  ) {
+    throw new ApiError(400, "Batch does not match the specified department and academic session.");
   }
 
-  // 2. Check duplicate subject code within this department
-  const existingCode = await Subject.findOne({
-    code: code.toUpperCase(),
-    departmentId,
-  });
+  const cleanCode = code.trim().toUpperCase();
+  const existingCode = await Subject.findOne({ code: cleanCode, batchId: batch._id });
   if (existingCode) {
     throw new ApiError(
       409,
-      `Subject with code '${code.toUpperCase()}' already exists in ${department.name}.`
+      `Subject with code '${cleanCode}' already exists in Semester ${batch.semester} batch.`
     );
   }
 
-  // 3. If faculty is pre-assigned at creation, verify existence
   if (assignedFaculty) {
     const faculty = await Faculty.findById(assignedFaculty);
-    if (!faculty) {
-      throw new ApiError(404, "Assigned faculty member not found.");
-    }
+    if (!faculty) throw new ApiError(404, "Assigned faculty member not found.");
   }
 
-  // 4. Create Subject
+  const sem = semester ? parseInt(semester, 10) : batch.semester;
+
   const newSubject = await Subject.create({
-    name,
-    code: code.toUpperCase(),
+    name: name.trim(),
+    code: cleanCode,
     departmentId,
-    semester,
+    academicSessionId,
+    batchId: batch._id,
+    semester: sem,
     credits,
     subjectType: subjectType || "theory",
     assignedFaculty: assignedFaculty || null,
     description,
   });
 
-  // 5. If faculty was assigned, update the faculty's subjects array
+  // Link subject to Batch
+  await Batch.findByIdAndUpdate(batch._id, {
+    $addToSet: { subjects: newSubject._id },
+  });
+
+  // Sync faculty subjects array if pre-assigned
   if (assignedFaculty) {
     await Faculty.findByIdAndUpdate(assignedFaculty, {
       $addToSet: { subjects: newSubject._id },
     });
   }
 
-  return await Subject.findById(newSubject._id)
+  // Auto-enroll ALL active students under this Academic Session into this subject
+  const sessionStudents = await Student.find({
+    departmentId,
+    admissionSessionId: academicSessionId,
+    status: "active",
+  }).select("_id");
+
+  if (sessionStudents.length > 0) {
+    const bulkOps = sessionStudents.map((stu) => ({
+      updateOne: {
+        filter: {
+          studentId: stu._id,
+          subjectId: newSubject._id,
+          academicSessionId,
+        },
+        update: {
+          $setOnInsert: {
+            studentId: stu._id,
+            subjectId: newSubject._id,
+            academicSessionId,
+            semester: sem,
+            status: "active",
+            enrolledAt: new Date(),
+          },
+        },
+        upsert: true,
+      },
+    }));
+    await Enrollment.bulkWrite(bulkOps);
+  }
+
+  const populated = await Subject.findById(newSubject._id)
     .populate("departmentId", "name code")
+    .populate("academicSessionId", "label")
+    .populate("batchId", "semester")
     .populate({
       path: "assignedFaculty",
       select: "employeeId designation userId",
       populate: { path: "userId", select: "name email" },
     });
+
+  return {
+    subject: populated,
+    enrolledStudentsCount: sessionStudents.length,
+  };
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -100,7 +288,6 @@ export const assignFacultyToSubjectService = async (subjectId, facultyId, reques
     throw new ApiError(404, "Faculty member not found.");
   }
 
-  // HOD Resource-level check: HOD can only assign faculty for their own department's subjects
   if (requestingUser.role === "hod") {
     const hodFaculty = await Faculty.findOne({ userId: requestingUser._id });
     if (!hodFaculty || hodFaculty.departmentId.toString() !== subject.departmentId.toString()) {
@@ -108,24 +295,23 @@ export const assignFacultyToSubjectService = async (subjectId, facultyId, reques
     }
   }
 
-  // If subject was previously assigned to a different faculty member, remove it from their subjects array
   if (subject.assignedFaculty && subject.assignedFaculty.toString() !== facultyId.toString()) {
     await Faculty.findByIdAndUpdate(subject.assignedFaculty, {
       $pull: { subjects: subject._id },
     });
   }
 
-  // Update Subject with new faculty
   subject.assignedFaculty = facultyId;
   await subject.save();
 
-  // Add subject to new faculty's subjects array ($addToSet prevents duplicates)
   await Faculty.findByIdAndUpdate(facultyId, {
     $addToSet: { subjects: subject._id },
   });
 
   return await Subject.findById(subject._id)
     .populate("departmentId", "name code")
+    .populate("academicSessionId", "label")
+    .populate("batchId", "semester")
     .populate({
       path: "assignedFaculty",
       select: "employeeId designation userId",
@@ -134,12 +320,11 @@ export const assignFacultyToSubjectService = async (subjectId, facultyId, reques
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ENROLL SINGLE STUDENT
+// ADMIN ENROLLMENT HELPERS (for reporting & faculty rosters)
 // ─────────────────────────────────────────────────────────────────────────────
 export const enrollStudentService = async (data) => {
   const { studentId, subjectId, academicSessionId, semester } = data;
 
-  // Verify Student, Subject, and Session exist
   const [student, subject, session] = await Promise.all([
     Student.findById(studentId),
     Subject.findById(subjectId),
@@ -150,7 +335,6 @@ export const enrollStudentService = async (data) => {
   if (!subject) throw new ApiError(404, "Subject not found.");
   if (!session) throw new ApiError(404, "Academic session not found.");
 
-  // Check if enrollment already exists
   const existing = await Enrollment.findOne({
     studentId,
     subjectId,
@@ -179,27 +363,18 @@ export const enrollStudentService = async (data) => {
     .populate("academicSessionId", "label");
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// BATCH/SEMESTER COHORT ENROLLMENT
-// Enrolls all active students of a department & semester into all active subjects of that semester
-// ─────────────────────────────────────────────────────────────────────────────
 export const batchEnrollSemesterService = async ({ departmentId, semester, academicSessionId }) => {
   const [students, subjects, session] = await Promise.all([
-    Student.find({ departmentId, currentSemester: semester, status: "active" }),
-    Subject.find({ departmentId, semester, isActive: true }),
+    Student.find({ departmentId, admissionSessionId: academicSessionId, status: "active" }),
+    Subject.find({ departmentId, academicSessionId, semester, isActive: true }),
     AcademicSession.findById(academicSessionId),
   ]);
 
   if (!session) throw new ApiError(404, "Academic session not found.");
-  if (!students.length) throw new ApiError(404, `No active students found in Semester ${semester}.`);
+  if (!students.length) throw new ApiError(404, `No active students found in this academic session.`);
   if (!subjects.length) throw new ApiError(404, `No active subjects found for Semester ${semester}.`);
 
-  let enrolledCount = 0;
-  let skippedCount = 0;
-
-  // Prepare batch operations
   const bulkOps = [];
-
   for (const student of students) {
     for (const subject of subjects) {
       bulkOps.push({
@@ -227,20 +402,14 @@ export const batchEnrollSemesterService = async ({ departmentId, semester, acade
 
   const bulkResult = await Enrollment.bulkWrite(bulkOps);
 
-  enrolledCount = bulkResult.upsertedCount;
-  skippedCount = bulkResult.matchedCount;
-
   return {
     totalStudents: students.length,
     totalSubjects: subjects.length,
-    newlyEnrolledRecords: enrolledCount,
-    previouslyEnrolledRecords: skippedCount,
+    newlyEnrolledRecords: bulkResult.upsertedCount,
+    previouslyEnrolledRecords: bulkResult.matchedCount,
   };
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET ENROLLED STUDENTS FOR A SUBJECT
-// ─────────────────────────────────────────────────────────────────────────────
 export const getEnrolledStudentsForSubjectService = async (subjectId, academicSessionId) => {
   const filter = { subjectId, status: "active" };
   if (academicSessionId) filter.academicSessionId = academicSessionId;
@@ -273,9 +442,6 @@ export const getEnrolledStudentsForSubjectService = async (subjectId, academicSe
   });
 };
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GET ENROLLED SUBJECTS FOR A STUDENT
-// ─────────────────────────────────────────────────────────────────────────────
 export const getEnrolledSubjectsForStudentService = async (studentId, academicSessionId) => {
   const filter = { studentId, status: "active" };
   if (academicSessionId) filter.academicSessionId = academicSessionId;
@@ -283,215 +449,19 @@ export const getEnrolledSubjectsForStudentService = async (studentId, academicSe
   const enrollments = await Enrollment.find(filter)
     .populate({
       path: "subjectId",
-      select: "name code semester credits subjectType assignedFaculty",
-      populate: {
-        path: "assignedFaculty",
-        select: "employeeId designation userId",
-        populate: { path: "userId", select: "name email" },
-      },
+      select: "name code semester credits subjectType assignedFaculty academicSessionId batchId",
+      populate: [
+        {
+          path: "assignedFaculty",
+          select: "employeeId designation userId",
+          populate: { path: "userId", select: "name email" },
+        },
+        { path: "academicSessionId", select: "label" },
+      ],
     })
     .populate("academicSessionId", "label");
 
   return enrollments;
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// DIGICAMPUS COURSE REGISTRATION & TIMELINE SERVICES
-// ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Check if the course enrollment window is currently open
- */
-export const getEnrollmentTimelineService = async () => {
-  const session = await AcademicSession.findOne({ isCurrent: true, isActive: true });
-  if (!session) {
-    return {
-      isOpen: false,
-      session: null,
-      message: "No active academic session found.",
-    };
-  }
-
-  const now = new Date();
-  let isOpen = Boolean(session.isEnrollmentOpen);
-
-  if (session.enrollmentStartDate && session.enrollmentEndDate) {
-    const start = new Date(session.enrollmentStartDate);
-    const end = new Date(session.enrollmentEndDate);
-    isOpen = isOpen && now >= start && now <= end;
-  }
-
-  return {
-    isOpen,
-    session,
-    timeline: {
-      startDate: session.enrollmentStartDate,
-      endDate: session.enrollmentEndDate,
-      isExplicitlyOpen: session.isEnrollmentOpen,
-    },
-  };
-};
-
-/**
- * Get all subjects offered for the student's department and semester,
- * indicating which ones the student is currently enrolled in.
- */
-export const getAvailableSubjectsForStudentService = async (userId) => {
-  const student = await Student.findOne({ userId }).populate("departmentId", "name code");
-  if (!student) throw new ApiError(404, "Student profile not found.");
-
-  const session = await AcademicSession.findOne({ isCurrent: true, isActive: true });
-  if (!session) throw new ApiError(404, "Active academic session not found.");
-
-  // Get subjects offered for student's department & semester
-  const offeredSubjects = await Subject.find({
-    departmentId: student.departmentId._id,
-    semester: student.currentSemester,
-    isActive: true,
-  })
-    .populate("departmentId", "name code")
-    .populate({
-      path: "assignedFaculty",
-      select: "employeeId designation userId",
-      populate: { path: "userId", select: "name email" },
-    })
-    .sort({ code: 1 });
-
-  // Get active enrollments for this student in this session
-  const activeEnrollments = await Enrollment.find({
-    studentId: student._id,
-    academicSessionId: session._id,
-    status: "active",
-  });
-
-  const enrolledSubjectIds = new Set(activeEnrollments.map((e) => e.subjectId.toString()));
-
-  const subjectsWithStatus = offeredSubjects.map((sub) => {
-    const subObj = sub.toObject();
-    return {
-      ...subObj,
-      isEnrolled: enrolledSubjectIds.has(sub._id.toString()),
-    };
-  });
-
-  const timelineStatus = await getEnrollmentTimelineService();
-
-  return {
-    student: {
-      _id: student._id,
-      rollNumber: student.rollNumber,
-      enrollmentNumber: student.enrollmentNumber,
-      currentSemester: student.currentSemester,
-      department: student.departmentId,
-    },
-    session,
-    enrollmentWindow: timelineStatus,
-    subjects: subjectsWithStatus,
-    totalOffered: offeredSubjects.length,
-    enrolledCount: enrolledSubjectIds.size,
-  };
-};
-
-/**
- * Student self-enrolls in one or more subjects during the open timeline window
- */
-export const selfEnrollStudentService = async (userId, subjectIds) => {
-  if (!Array.isArray(subjectIds) || subjectIds.length === 0) {
-    throw new ApiError(400, "Please select at least one subject to enroll.");
-  }
-
-  // 1. Verify Enrollment Window
-  const timeline = await getEnrollmentTimelineService();
-  if (!timeline.isOpen) {
-    const datesMsg =
-      timeline.session?.enrollmentStartDate && timeline.session?.enrollmentEndDate
-        ? ` Registration window: ${new Date(timeline.session.enrollmentStartDate).toLocaleDateString()} to ${new Date(timeline.session.enrollmentEndDate).toLocaleDateString()}.`
-        : "";
-    throw new ApiError(
-      403,
-      `Subject enrollment is currently closed by administration.${datesMsg}`
-    );
-  }
-
-  // 2. Verify Student
-  const student = await Student.findOne({ userId });
-  if (!student) throw new ApiError(404, "Student profile not found.");
-
-  const session = timeline.session;
-
-  // 3. Verify Subjects belong to student's department and semester
-  const validSubjects = await Subject.find({
-    _id: { $in: subjectIds },
-    departmentId: student.departmentId,
-    semester: student.currentSemester,
-    isActive: true,
-  });
-
-  if (validSubjects.length === 0) {
-    throw new ApiError(400, "None of the selected subjects are valid for your department and semester.");
-  }
-
-  // 4. Enroll using bulkWrite upsert
-  const bulkOps = validSubjects.map((sub) => ({
-    updateOne: {
-      filter: {
-        studentId: student._id,
-        subjectId: sub._id,
-        academicSessionId: session._id,
-      },
-      update: {
-        $set: {
-          studentId: student._id,
-          subjectId: sub._id,
-          academicSessionId: session._id,
-          semester: student.currentSemester,
-          status: "active",
-          enrolledAt: new Date(),
-        },
-      },
-      upsert: true,
-    },
-  }));
-
-  await Enrollment.bulkWrite(bulkOps);
-
-  const updatedEnrollments = await getEnrolledSubjectsForStudentService(student._id, session._id);
-
-  return {
-    enrolledCount: validSubjects.length,
-    enrolledSubjects: updatedEnrollments,
-  };
-};
-
-/**
- * Student drops a subject during the open enrollment window
- */
-export const selfDropSubjectService = async (userId, subjectId) => {
-  const timeline = await getEnrollmentTimelineService();
-  if (!timeline.isOpen) {
-    throw new ApiError(403, "Subject changes are locked. The enrollment window is closed.");
-  }
-
-  const student = await Student.findOne({ userId });
-  if (!student) throw new ApiError(404, "Student profile not found.");
-
-  const session = timeline.session;
-
-  const result = await Enrollment.findOneAndUpdate(
-    {
-      studentId: student._id,
-      subjectId,
-      academicSessionId: session._id,
-    },
-    { status: "dropped" },
-    { new: true }
-  );
-
-  if (!result) {
-    throw new ApiError(404, "Enrollment record not found.");
-  }
-
-  return { message: "Subject dropped successfully." };
 };
 
 /**
@@ -501,6 +471,8 @@ export const getMyAssignedSubjectsService = async (user) => {
   if (user.role === "admin") {
     return await Subject.find({ isActive: true })
       .populate("departmentId", "name code")
+      .populate("academicSessionId", "label isCurrent")
+      .populate("batchId", "semester")
       .populate({
         path: "assignedFaculty",
         select: "employeeId designation userId",
@@ -514,14 +486,12 @@ export const getMyAssignedSubjectsService = async (user) => {
     return [];
   }
 
-  const subjects = await Subject.find({
+  return await Subject.find({
     $or: [{ assignedFaculty: faculty._id }, { _id: { $in: faculty.subjects || [] } }],
     isActive: true,
   })
     .populate("departmentId", "name code")
+    .populate("academicSessionId", "label isCurrent")
+    .populate("batchId", "semester")
     .sort({ semester: 1, name: 1 });
-
-  return subjects;
 };
-
-

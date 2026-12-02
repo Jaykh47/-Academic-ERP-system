@@ -11,6 +11,7 @@ import Student from "./Student.js";
 import Faculty from "./Faculty.js";
 import Department from "./Department.js";
 import AcademicSession from "./AcademicSession.js";
+import Batch from "./Batch.js";
 import Subject from "./Subject.js";
 import Enrollment from "./Enrollment.js";
 import ClassSession from "./ClassSession.js";
@@ -25,6 +26,7 @@ export {
   Faculty,
   Department,
   AcademicSession,
+  Batch,
   Subject,
   Enrollment,
   ClassSession,

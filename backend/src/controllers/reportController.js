@@ -35,8 +35,14 @@ export const downloadStudentReportCardPDF = async (req, res, next) => {
       if (activeEnrollment?.academicSessionId) {
         academicSessionId = activeEnrollment.academicSessionId;
       } else {
-        const curSession = await AcademicSession.findOne({ isCurrent: true });
-        academicSessionId = curSession?._id || student.admissionSessionId;
+        academicSessionId = student.admissionSessionId;
+        if (!academicSessionId) {
+          const curSession = await AcademicSession.findOne({
+            departmentId: student.departmentId,
+            isCurrent: true,
+          });
+          academicSessionId = curSession?._id;
+        }
       }
     }
 
@@ -64,8 +70,14 @@ export const downloadMyReportCardPDF = async (req, res, next) => {
       if (activeEnrollment?.academicSessionId) {
         academicSessionId = activeEnrollment.academicSessionId;
       } else {
-        const curSession = await AcademicSession.findOne({ isCurrent: true });
-        academicSessionId = curSession?._id || student.admissionSessionId;
+        academicSessionId = student.admissionSessionId;
+        if (!academicSessionId) {
+          const curSession = await AcademicSession.findOne({
+            departmentId: student.departmentId,
+            isCurrent: true,
+          });
+          academicSessionId = curSession?._id;
+        }
       }
     }
 

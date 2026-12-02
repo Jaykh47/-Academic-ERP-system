@@ -24,7 +24,6 @@ export const UserManagementPage = () => {
 
   const [loading, setLoading] = useState(true);
   const [departments, setDepartments] = useState([]);
-  const [sessions, setSessions] = useState([]);
   const [students, setStudents] = useState([]);
   const [faculty, setFaculty] = useState([]);
   const [admins, setAdmins] = useState([]);
@@ -41,23 +40,9 @@ export const UserManagementPage = () => {
   const [semesterFilter, setSemesterFilter] = useState("");
 
   // Modals
-  const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isFacultyModalOpen, setIsFacultyModalOpen] = useState(false);
   const [selectedUserDetail, setSelectedUserDetail] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-
-  // New Student Form State
-  const [studentForm, setStudentForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    rollNumber: "",
-    enrollmentNumber: "",
-    departmentId: "",
-    admissionSessionId: "",
-    admissionYear: new Date().getFullYear(),
-    currentSemester: 1,
-  });
 
   // New Faculty Form State
   const [facultyForm, setFacultyForm] = useState({
@@ -74,9 +59,8 @@ export const UserManagementPage = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [deptRes, sessRes, studRes, facRes, adminRes] = await Promise.allSettled([
+      const [deptRes, studRes, facRes, adminRes] = await Promise.allSettled([
         adminApi.getDepartments(),
-        adminApi.getSessions(),
         adminApi.getStudents({ limit: 200 }),
         adminApi.getFaculty({ limit: 100 }),
         adminApi.getUsers({ role: "admin", limit: 50 }),
@@ -84,15 +68,6 @@ export const UserManagementPage = () => {
 
       if (deptRes.status === "fulfilled") {
         setDepartments(deptRes.value?.data?.departments || []);
-      }
-      if (sessRes.status === "fulfilled") {
-        const sList = sessRes.value?.data?.sessions || [];
-        setSessions(sList);
-        // Default to active session if available
-        const cur = sList.find((s) => s.isCurrent) || sList[0];
-        if (cur) {
-          setStudentForm((prev) => ({ ...prev, admissionSessionId: cur._id }));
-        }
       }
       if (studRes.status === "fulfilled") {
         setStudents(studRes.value?.data?.students || []);
@@ -262,24 +237,6 @@ export const UserManagementPage = () => {
     }
   };
 
-  // Open Add Student Modal
-  const handleOpenStudentModal = () => {
-    const curDept = departments.find((d) => d._id === selectedDeptId) || departments[0];
-    const curSess = sessions.find((s) => s.isCurrent) || sessions[0];
-    setStudentForm({
-      name: "",
-      email: "",
-      password: "",
-      rollNumber: "",
-      enrollmentNumber: "",
-      departmentId: curDept?._id || "",
-      admissionSessionId: curSess?._id || "",
-      admissionYear: new Date().getFullYear(),
-      currentSemester: 1,
-    });
-    setIsStudentModalOpen(true);
-  };
-
   // Open Add Faculty Modal
   const handleOpenFacultyModal = () => {
     const curDept = departments.find((d) => d._id === selectedDeptId) || departments[0];
@@ -293,22 +250,6 @@ export const UserManagementPage = () => {
       departmentId: curDept?._id || "",
     });
     setIsFacultyModalOpen(true);
-  };
-
-  // Submit Add Student
-  const handleCreateStudent = async (e) => {
-    e.preventDefault();
-    try {
-      setSubmitting(true);
-      await adminApi.createStudent(studentForm);
-      success(`Student ${studentForm.name} added successfully!`);
-      setIsStudentModalOpen(false);
-      fetchData();
-    } catch (err) {
-      error(formatApiError(err, "Failed to add student account"));
-    } finally {
-      setSubmitting(false);
-    }
   };
 
   // Submit Add Faculty
@@ -359,18 +300,10 @@ export const UserManagementPage = () => {
 
         <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
           <button
-            onClick={handleOpenStudentModal}
+            onClick={handleOpenFacultyModal}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs transition-all shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_16px_rgba(45,212,191,0.35)] cursor-pointer active:scale-[0.98]"
           >
-            <GraduationCap className="w-3.5 h-3.5 text-[#080B11]" />
-            <span>Add Student</span>
-          </button>
-
-          <button
-            onClick={handleOpenFacultyModal}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#111726] hover:bg-[#182135] text-slate-200 hover:text-white border border-white/[0.1] hover:border-white/20 font-medium text-xs transition-all shadow-sm cursor-pointer active:scale-[0.98]"
-          >
-            <Briefcase className="w-3.5 h-3.5 text-slate-400" />
+            <Briefcase className="w-3.5 h-3.5 text-[#080B11]" />
             <span>Add Faculty</span>
           </button>
         </div>
@@ -1035,173 +968,6 @@ export const UserManagementPage = () => {
           })()}
         </Modal>
       )}
-
-      {/* ── CREATE STUDENT MODAL ── */}
-      <Modal
-        isOpen={isStudentModalOpen}
-        onClose={() => setIsStudentModalOpen(false)}
-        title="Add New Student"
-        subtitle="Create a student account and assign their department"
-      >
-        <form onSubmit={handleCreateStudent} className="space-y-3.5">
-          <div>
-            <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-              Full Name
-            </label>
-            <input
-              type="text"
-              required
-              value={studentForm.name}
-              onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })}
-              placeholder="e.g. Rahul Verma"
-              className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                required
-                value={studentForm.email}
-                onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })}
-                placeholder="rahul@student.college.com"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                required
-                value={studentForm.password}
-                onChange={(e) => setStudentForm({ ...studentForm, password: e.target.value })}
-                placeholder="Student@1234 (min 8 chars)"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Roll Number
-              </label>
-              <input
-                type="text"
-                required
-                value={studentForm.rollNumber}
-                onChange={(e) => setStudentForm({ ...studentForm, rollNumber: e.target.value })}
-                placeholder="BCA-2026-055"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Enrollment Number
-              </label>
-              <input
-                type="text"
-                required
-                value={studentForm.enrollmentNumber}
-                onChange={(e) => setStudentForm({ ...studentForm, enrollmentNumber: e.target.value })}
-                placeholder="EN20260055"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Department
-              </label>
-              <select
-                value={studentForm.departmentId}
-                onChange={(e) => setStudentForm({ ...studentForm, departmentId: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              >
-                {departments.map((d) => (
-                  <option key={d._id} value={d._id}>
-                    {d.name} ({d.code})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Current Semester
-              </label>
-              <select
-                value={studentForm.currentSemester}
-                onChange={(e) => setStudentForm({ ...studentForm, currentSemester: parseInt(e.target.value, 10) })}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
-                  <option key={sem} value={sem}>
-                    Semester {sem}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Academic Session
-              </label>
-              <select
-                value={studentForm.admissionSessionId}
-                onChange={(e) => setStudentForm({ ...studentForm, admissionSessionId: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              >
-                {sessions.map((s) => (
-                  <option key={s._id} value={s._id}>
-                    {s.name} {s.isCurrent ? "(Current)" : ""}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
-                Admission Year
-              </label>
-              <input
-                type="number"
-                min="2000"
-                max={new Date().getFullYear() + 1}
-                required
-                value={studentForm.admissionYear}
-                onChange={(e) => setStudentForm({ ...studentForm, admissionYear: parseInt(e.target.value, 10) })}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.06]">
-            <button
-              type="button"
-              onClick={() => setIsStudentModalOpen(false)}
-              className="px-3.5 py-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white text-xs font-medium cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-4 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs cursor-pointer shadow-sm transition-all"
-            >
-              {submitting ? "Saving..." : "Add Student"}
-            </button>
-          </div>
-        </form>
-      </Modal>
 
       {/* ── CREATE FACULTY MODAL ── */}
       <Modal

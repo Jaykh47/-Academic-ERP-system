@@ -26,7 +26,6 @@ export const Sidebar = ({ isOpen, onClose }) => {
         return [
           { to: "/student", label: "Dashboard", icon: LayoutDashboard },
           { to: "/student/profile", label: "My Profile", icon: User },
-          { to: "/student/enrollment", label: "Course Registration", icon: BookOpen },
           { to: "/student/attendance", label: "Attendance Records", icon: CalendarCheck },
           { to: "/student/performance", label: "Grades & Results", icon: Award },
           { to: "/student/notifications", label: "Announcements", icon: Bell },

@@ -1,6 +1,17 @@
 import axiosClient from "./axiosClient";
 
 export const academicApi = {
+  // Batches
+  getBatches: async (params = {}) => {
+    const res = await axiosClient.get("/academic/batches", { params });
+    return res.data;
+  },
+
+  createBatch: async (batchData) => {
+    const res = await axiosClient.post("/academic/batches", batchData);
+    return res.data;
+  },
+
   // Subjects
   getSubjects: async (params = {}) => {
     const res = await axiosClient.get("/academic/subjects", { params });
@@ -27,7 +38,7 @@ export const academicApi = {
     return res.data;
   },
 
-  // Enrollments
+  // Enrollments (Read & Admin Sync)
   enrollSingleStudent: async (enrollmentData) => {
     const res = await axiosClient.post("/academic/enrollments", enrollmentData);
     return res.data;
@@ -53,29 +64,8 @@ export const academicApi = {
     return res.data;
   },
 
-  // DigiCampus Course Registration & Isolation
-  getEnrollmentWindow: async () => {
-    const res = await axiosClient.get("/academic/enrollment-window");
-    return res.data;
-  },
-
-  getSessions: async () => {
-    const res = await axiosClient.get("/academic/sessions");
-    return res.data;
-  },
-
-  getAvailableSubjects: async () => {
-    const res = await axiosClient.get("/academic/available-subjects");
-    return res.data;
-  },
-
-  selfEnrollSubjects: async (subjectIds) => {
-    const res = await axiosClient.post("/academic/enrollments/self", { subjectIds });
-    return res.data;
-  },
-
-  selfDropSubject: async (subjectId) => {
-    const res = await axiosClient.delete(`/academic/enrollments/self/${subjectId}`);
+  getSessions: async (params = {}) => {
+    const res = await axiosClient.get("/academic/sessions", { params });
     return res.data;
   },
 

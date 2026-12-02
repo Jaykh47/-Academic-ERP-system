@@ -170,13 +170,24 @@ export const MarksEntryPage = () => {
       return;
     }
 
-    const currentSess = academicSessions.find((s) => s.isCurrent) || academicSessions[0];
-    if (!currentSess) {
+    const selectedSubject = subjects.find((s) => s._id === selectedSubjectId);
+    const subjectSessId =
+      selectedSubject?.academicSessionId?._id || selectedSubject?.academicSessionId;
+    const deptSess =
+      academicSessions.find(
+        (s) =>
+          (s.departmentId?._id || s.departmentId) ===
+            (selectedSubject?.departmentId?._id || selectedSubject?.departmentId) &&
+          s.isCurrent
+      ) ||
+      academicSessions.find((s) => s.isCurrent) ||
+      academicSessions[0];
+    const resolvedSessionId = subjectSessId || deptSess?._id;
+    if (!resolvedSessionId) {
       warning("No academic session available.");
       return;
     }
 
-    const selectedSubject = subjects.find((s) => s._id === selectedSubjectId);
     const semester = selectedSubject?.semester || 1;
     const max = parseFloat(maxMarks) || 100;
     const pass = parseFloat(passMarks) || Math.round(max * 0.4);
@@ -192,7 +203,7 @@ export const MarksEntryPage = () => {
         name: examName,
         examType,
         subjectId: selectedSubjectId,
-        academicSessionId: currentSess._id,
+        academicSessionId: resolvedSessionId,
         semester,
         maximumMarks: max,
         passMarks: pass,

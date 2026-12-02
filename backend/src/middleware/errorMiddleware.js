@@ -63,6 +63,15 @@ const globalErrorHandler = (err, req, res, next) => {
     }));
   }
 
+  // ── Multer file upload errors ─────────────────────────────────────────────
+  if (err.name === "MulterError") {
+    statusCode = 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded Excel file exceeds the 5 MB size limit."
+        : `File upload error: ${err.message}`;
+  }
+
   // ── MongoDB: duplicate key (unique constraint) ────────────────────────────
   if (err.code === 11000) {
     statusCode = 409;

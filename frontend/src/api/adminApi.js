@@ -1,7 +1,7 @@
 import axiosClient from "./axiosClient";
 
 export const adminApi = {
-  // Users list with search, role, status, page, limit
+  // Users list
   getUsers: async (params = {}) => {
     const res = await axiosClient.get("/admin/users", { params });
     return res.data;
@@ -17,9 +17,29 @@ export const adminApi = {
     return res.data;
   },
 
-  // Student creation & list
+  // Student creation, Excel template, bulk upload & list
   createStudent: async (studentData) => {
     const res = await axiosClient.post("/admin/students", studentData);
+    return res.data;
+  },
+
+  downloadStudentExcelTemplate: async ({ departmentId, academicSessionId } = {}) => {
+    const res = await axiosClient.get("/admin/students/excel-template", {
+      params: { departmentId, academicSessionId },
+      responseType: "blob",
+    });
+    return res;
+  },
+
+  bulkUploadStudentsExcel: async ({ file, departmentId, academicSessionId }) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("departmentId", departmentId);
+    formData.append("academicSessionId", academicSessionId);
+
+    const res = await axiosClient.post("/admin/students/bulk-upload", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return res.data;
   },
 
@@ -55,7 +75,7 @@ export const adminApi = {
     return res.data;
   },
 
-  // Academic Sessions
+  // Academic Sessions (Department-scoped)
   getSessions: async (params = {}) => {
     const res = await axiosClient.get("/admin/sessions", { params });
     return res.data;
@@ -69,11 +89,6 @@ export const adminApi = {
       name: rawLabel,
     };
     const res = await axiosClient.post("/admin/sessions", payload);
-    return res.data;
-  },
-
-  updateEnrollmentWindow: async (sessionId, data) => {
-    const res = await axiosClient.patch(`/admin/sessions/${sessionId}/enrollment-window`, data);
     return res.data;
   },
 

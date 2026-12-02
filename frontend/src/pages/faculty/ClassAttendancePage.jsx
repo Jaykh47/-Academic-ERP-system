@@ -161,8 +161,20 @@ export const ClassAttendancePage = () => {
       return;
     }
 
-    const currentSess = academicSessions.find((s) => s.isCurrent) || academicSessions[0];
-    if (!currentSess) {
+    const selectedSub = subjects.find((s) => s._id === selectedSubjectId);
+    const subjectSessId =
+      selectedSub?.academicSessionId?._id || selectedSub?.academicSessionId;
+    const deptSess =
+      academicSessions.find(
+        (s) =>
+          (s.departmentId?._id || s.departmentId) ===
+            (selectedSub?.departmentId?._id || selectedSub?.departmentId) &&
+          s.isCurrent
+      ) ||
+      academicSessions.find((s) => s.isCurrent) ||
+      academicSessions[0];
+    const resolvedSessionId = subjectSessId || deptSess?._id;
+    if (!resolvedSessionId) {
       warning("No academic session available. Please create one in Academic Setup.");
       return;
     }
@@ -173,7 +185,7 @@ export const ClassAttendancePage = () => {
       setSubmitting(true);
       const res = await attendanceApi.createClassSession({
         subjectId: selectedSubjectId,
-        academicSessionId: currentSess._id,
+        academicSessionId: resolvedSessionId,
         date: newDate,
         startTime: times.start,
         endTime: times.end,

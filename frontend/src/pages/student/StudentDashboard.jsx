@@ -170,29 +170,6 @@ export const StudentDashboard = () => {
         </div>
       )}
 
-      {/* Course Registration Pending */}
-      {enrolledSubjects.length === 0 && (
-        <div className="p-3.5 rounded-xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-between gap-3 shadow-sm">
-          <div className="flex items-center gap-3">
-            <BookOpen className="w-4 h-4 text-teal-400 shrink-0" />
-            <div>
-              <h4 className="text-xs font-bold text-white">
-                Semester Course Registration Pending
-              </h4>
-              <p className="text-xs text-slate-400 mt-0.5">
-                You have not registered for any courses in this semester.
-              </p>
-            </div>
-          </div>
-          <Link
-            to="/student/enrollment"
-            className="px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs shadow-sm shrink-0 transition-all"
-          >
-            Register Courses &rarr;
-          </Link>
-        </div>
-      )}
-
       {/* Metric Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
