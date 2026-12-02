@@ -430,6 +430,26 @@ export const submitAttendanceValidation = [
     .isLength({ max: 300 }).withMessage("Remarks cannot exceed 300 characters"),
 ];
 
+export const updateSessionAttendanceValidation = [
+  param("sessionId")
+    .isMongoId().withMessage("Invalid class session ID"),
+
+  body("records")
+    .isArray({ min: 1 }).withMessage("Records array cannot be empty"),
+
+  body("records.*.studentId")
+    .notEmpty().withMessage("Student ID is required for each record")
+    .isMongoId().withMessage("Invalid student ID in records"),
+
+  body("records.*.status")
+    .notEmpty().withMessage("Status is required for each record")
+    .isIn(["present", "absent", "late"]).withMessage("Status must be present, absent, or late"),
+
+  body("records.*.remarks")
+    .optional()
+    .isLength({ max: 300 }).withMessage("Remarks cannot exceed 300 characters"),
+];
+
 export const correctAttendanceValidation = [
   param("attendanceId")
     .isMongoId().withMessage("Invalid attendance record ID"),

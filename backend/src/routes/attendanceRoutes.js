@@ -4,6 +4,7 @@ import {
   getAllClassSessions,
   getClassSessionById,
   submitAttendance,
+  updateSessionAttendance,
   correctAttendance,
   getSubjectAttendanceSummary,
   getMyAttendance,
@@ -19,6 +20,7 @@ import { authorize } from "../middleware/roleMiddleware.js";
 import {
   createClassSessionValidation,
   submitAttendanceValidation,
+  updateSessionAttendanceValidation,
   correctAttendanceValidation,
   validate,
 } from "../middleware/validateMiddleware.js";
@@ -56,6 +58,14 @@ router.post(
   submitAttendanceValidation,
   validate,
   submitAttendance
+);
+
+router.patch(
+  "/sessions/:sessionId/records",
+  authorize("admin", "hod", "faculty"),
+  updateSessionAttendanceValidation,
+  validate,
+  updateSessionAttendance
 );
 
 router.patch(

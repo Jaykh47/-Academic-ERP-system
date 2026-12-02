@@ -104,10 +104,20 @@ const classSessionSchema = new mongoose.Schema(
       maxlength: [500, "Remarks must not exceed 500 characters"],
     },
 
-    // Once attendance is submitted, we lock the session to prevent editing
+    // Once attendance is submitted, we lock/close the session
     isAttendanceSubmitted: {
       type: Boolean,
       default: false,
+    },
+
+    attendanceSubmittedAt: {
+      type: Date,
+      default: null,
+    },
+
+    lastAttendanceEditedAt: {
+      type: Date,
+      default: null,
     },
   },
   {

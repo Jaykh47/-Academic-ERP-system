@@ -5,6 +5,7 @@ import { getPaginationParams, buildPaginationMeta } from "../utils/pagination.js
 import {
   createClassSessionService,
   submitAttendanceService,
+  updateSessionAttendanceService,
   correctAttendanceService,
   getSubjectAttendanceSummaryService,
   getStudentFullAttendanceService,
@@ -133,7 +134,20 @@ export const submitAttendance = async (req, res, next) => {
   try {
     const result = await submitAttendanceService(req.body, req.user);
     res.status(200).json(
-      new ApiResponse(200, "Attendance submitted and locked successfully.", result)
+      new ApiResponse(200, "Attendance submitted and class schedule closed successfully.", result)
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateSessionAttendance = async (req, res, next) => {
+  try {
+    const { sessionId } = req.params;
+    const { records } = req.body;
+    const result = await updateSessionAttendanceService(sessionId, records, req.user);
+    res.status(200).json(
+      new ApiResponse(200, "Attendance changes saved within 48-hour edit window.", result)
     );
   } catch (error) {
     next(error);

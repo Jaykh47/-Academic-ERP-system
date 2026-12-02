@@ -78,4 +78,9 @@ export const academicApi = {
     const res = await axiosClient.get("/academic/my-assigned-subjects");
     return res.data;
   },
+
+  getFacultyDashboard: async () => {
+    const res = await axiosClient.get("/faculty/dashboard");
+    return res.data;
+  },
 };

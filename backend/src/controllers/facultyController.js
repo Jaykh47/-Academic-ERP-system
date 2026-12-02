@@ -1,6 +1,8 @@
 import Faculty from "../models/Faculty.js";
 import User from "../models/User.js";
-import Subject from "../models/Subject.js"; // must be imported to register schema for populate
+import Subject from "../models/Subject.js";
+import ClassSession from "../models/ClassSession.js";
+import Enrollment from "../models/Enrollment.js";
 import ApiError from "../utils/ApiError.js";
 import ApiResponse from "../utils/ApiResponse.js";
 import { getFacultyProfile } from "../services/userService.js";
@@ -8,14 +10,117 @@ import { getFacultyProfile } from "../services/userService.js";
 /**
  * FACULTY CONTROLLER
  *
- * Handles faculty-facing profile operations.
- * Subject assignment happens in Phase 6 (Academic Management).
+ * Handles faculty dashboard summary and profile operations.
  */
 
 // ─────────────────────────────────────────────────────────────────────────────
+// GET /api/v1/faculty/dashboard
+// Real-time synced dashboard summary for logged-in Faculty / HOD / Admin
+// ─────────────────────────────────────────────────────────────────────────────
+export const getFacultyDashboardSummary = async (req, res, next) => {
+  try {
+    let subjects = [];
+    let faculty = null;
+    let totalClassSessions = 0;
+    let submittedClassSessions = 0;
+
+    if (req.user.role === "admin") {
+      subjects = await Subject.find({ isActive: true })
+        .populate("departmentId", "name code")
+        .populate("academicSessionId", "label isCurrent")
+        .sort({ semester: 1, name: 1 });
+      [totalClassSessions, submittedClassSessions] = await Promise.all([
+        ClassSession.countDocuments(),
+        ClassSession.countDocuments({ isAttendanceSubmitted: true }),
+      ]);
+    } else {
+      faculty = await Faculty.findOne({ userId: req.user._id }).populate("departmentId", "name code");
+      if (!faculty) {
+        return res.status(200).json(
+          new ApiResponse(200, "Faculty dashboard loaded.", {
+            subjects: [],
+            stats: {
+              assignedCoursesCount: 0,
+              classSessionsCount: 0,
+              submittedSessionsCount: 0,
+              totalStudentsCount: 0,
+            },
+          })
+        );
+      }
+
+      subjects = await Subject.find({
+        $or: [{ assignedFaculty: faculty._id }, { _id: { $in: faculty.subjects || [] } }],
+        isActive: true,
+      })
+        .populate("departmentId", "name code")
+        .populate("academicSessionId", "label isCurrent")
+        .sort({ semester: 1, name: 1 });
+
+      [totalClassSessions, submittedClassSessions] = await Promise.all([
+        ClassSession.countDocuments({ facultyId: faculty._id }),
+        ClassSession.countDocuments({ facultyId: faculty._id, isAttendanceSubmitted: true }),
+      ]);
+    }
+
+    const subjectIds = subjects.map((s) => s._id);
+
+    const [distinctStudents, enrollmentCounts, conductedCounts] = await Promise.all([
+      subjectIds.length
+        ? Enrollment.distinct("studentId", { subjectId: { $in: subjectIds }, status: "active" })
+        : [],
+      subjectIds.length
+        ? Enrollment.aggregate([
+            { $match: { subjectId: { $in: subjectIds }, status: "active" } },
+            { $group: { _id: "$subjectId", count: { $sum: 1 } } },
+          ])
+        : [],
+      subjectIds.length
+        ? ClassSession.aggregate([
+            { $match: { subjectId: { $in: subjectIds } } },
+            {
+              $group: {
+                _id: "$subjectId",
+                total: { $sum: 1 },
+                submitted: { $sum: { $cond: [{ $eq: ["$isAttendanceSubmitted", true] }, 1, 0] } },
+              },
+            },
+          ])
+        : [],
+    ]);
+
+    const enrollMap = new Map(enrollmentCounts.map((e) => [e._id.toString(), e.count]));
+    const sessionMap = new Map(conductedCounts.map((c) => [c._id.toString(), c]));
+
+    const enrichedSubjects = subjects.map((sub) => {
+      const obj = sub.toObject();
+      const sStats = sessionMap.get(sub._id.toString());
+      return {
+        ...obj,
+        enrolledCount: enrollMap.get(sub._id.toString()) || 0,
+        classSessionsCount: sStats?.total || 0,
+        submittedSessionsCount: sStats?.submitted || 0,
+      };
+    });
+
+    res.status(200).json(
+      new ApiResponse(200, "Faculty dashboard synced successfully.", {
+        subjects: enrichedSubjects,
+        stats: {
+          assignedCoursesCount: subjects.length,
+          classSessionsCount: totalClassSessions,
+          submittedSessionsCount: submittedClassSessions,
+          totalStudentsCount: distinctStudents.length,
+        },
+      })
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
 // GET /api/v1/faculty/profile
-// Faculty / HOD views their own profile
-// Role: faculty, hod
 // ─────────────────────────────────────────────────────────────────────────────
 export const getMyFacultyProfile = async (req, res, next) => {
   try {
@@ -40,13 +145,9 @@ export const getMyFacultyProfile = async (req, res, next) => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PATCH /api/v1/faculty/profile
-// Faculty updates their own personal details
-// Role: faculty, hod
 // ─────────────────────────────────────────────────────────────────────────────
 export const updateMyFacultyProfile = async (req, res, next) => {
   try {
-    // Faculty can update personal details but NOT department, employeeId, or designation
-    // (those are admin-controlled)
     const allowedFields = ["phone", "qualification", "joiningDate"];
 
     const updates = {};
@@ -63,7 +164,7 @@ export const updateMyFacultyProfile = async (req, res, next) => {
     }
 
     const faculty = await Faculty.findOneAndUpdate(
-      { userId: req.user._id }, // resource-level: only their own profile
+      { userId: req.user._id },
       updates,
       { new: true, runValidators: true }
     )
@@ -74,7 +175,6 @@ export const updateMyFacultyProfile = async (req, res, next) => {
       return next(new ApiError(404, "Faculty profile not found."));
     }
 
-    // Allow name and avatar update on User document
     const userUpdates = {};
     if (req.body.name) userUpdates.name = req.body.name.trim();
     if (req.body.avatar !== undefined) userUpdates.avatar = req.body.avatar;
@@ -92,8 +192,6 @@ export const updateMyFacultyProfile = async (req, res, next) => {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/v1/faculty/:facultyId
-// View a specific faculty member's profile
-// Role: admin, hod
 // ─────────────────────────────────────────────────────────────────────────────
 export const getFacultyById = async (req, res, next) => {
   try {
@@ -101,7 +199,6 @@ export const getFacultyById = async (req, res, next) => {
 
     const faculty = await getFacultyProfile(facultyId);
 
-    // HOD can only view faculty within their own department
     if (req.user.role === "hod") {
       const hodProfile = await Faculty.findOne({ userId: req.user._id });
       if (!hodProfile) {

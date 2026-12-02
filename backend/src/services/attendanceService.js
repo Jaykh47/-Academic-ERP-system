@@ -21,6 +21,19 @@ import ApiError from "../utils/ApiError.js";
  * 5. Dynamic shortage detection and recovery forecasting.
  */
 
+const ATTENDANCE_EDIT_WINDOW_MS = 48 * 60 * 60 * 1000; // 48 hours
+
+const assertWithinAttendanceEditWindow = (session) => {
+  const submittedAt = session?.attendanceSubmittedAt || session?.updatedAt;
+  if (!submittedAt) return;
+  if (Date.now() - new Date(submittedAt).getTime() > ATTENDANCE_EDIT_WINDOW_MS) {
+    throw new ApiError(
+      403,
+      "The 48-hour attendance edit window has expired. This class session is permanently locked."
+    );
+  }
+};
+
 // ─────────────────────────────────────────────────────────────────────────────
 // CREATE CLASS SESSION
 // ─────────────────────────────────────────────────────────────────────────────
@@ -149,9 +162,10 @@ export const submitAttendanceService = async (data, requestingUser) => {
   // Insert attendance records
   await Attendance.insertMany(attendanceDocs, { ordered: true });
 
-  // Lock the class session
+  // Close & lock the class session on submission (48h edit window starts now)
   session.isAttendanceSubmitted = true;
   session.status = "completed";
+  session.attendanceSubmittedAt = new Date();
   await session.save();
 
   // Check and dispatch attendance shortage notifications
@@ -192,6 +206,7 @@ export const submitAttendanceService = async (data, requestingUser) => {
 
   return {
     classSessionId: session._id,
+    session,
     totalSubmitted: attendanceDocs.length,
     presentCount: records.filter((r) => r.status === "present").length,
     absentCount: records.filter((r) => r.status === "absent").length,
@@ -200,7 +215,95 @@ export const submitAttendanceService = async (data, requestingUser) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CORRECT ATTENDANCE (Audit Controlled)
+// EDIT CLOSED CLASS SESSION ATTENDANCE (Strictly Within 48 Hours)
+// ─────────────────────────────────────────────────────────────────────────────
+export const updateSessionAttendanceService = async (classSessionId, records, requestingUser) => {
+  const session = await ClassSession.findById(classSessionId);
+  if (!session) throw new ApiError(404, "Class session not found.");
+
+  if (!session.isAttendanceSubmitted) {
+    throw new ApiError(400, "Attendance has not been submitted yet for this session. Use submit endpoint instead.");
+  }
+
+  // Ownership check
+  if (requestingUser.role === "faculty") {
+    const faculty = await Faculty.findOne({ userId: requestingUser._id });
+    if (!faculty || session.facultyId.toString() !== faculty._id.toString()) {
+      throw new ApiError(403, "You can only edit attendance records for your own class sessions.");
+    }
+  } else if (requestingUser.role === "hod") {
+    const [hod, subject] = await Promise.all([
+      Faculty.findOne({ userId: requestingUser._id }),
+      Subject.findById(session.subjectId),
+    ]);
+    if (!hod || !subject || hod.departmentId.toString() !== subject.departmentId.toString()) {
+      throw new ApiError(403, "HOD can only edit attendance within their department.");
+    }
+  }
+
+  // Enforce 48-hour edit window
+  assertWithinAttendanceEditWindow(session);
+
+  // Verify students belong to active enrollments
+  const studentIds = records.map((r) => r.studentId);
+  const enrolledStudents = await Enrollment.find({
+    subjectId: session.subjectId,
+    academicSessionId: session.academicSessionId,
+    studentId: { $in: studentIds },
+    status: "active",
+  }).select("studentId");
+
+  const enrolledSet = new Set(enrolledStudents.map((e) => e.studentId.toString()));
+  const unauthorized = studentIds.filter((id) => !enrolledSet.has(id.toString()));
+  if (unauthorized.length > 0) {
+    throw new ApiError(400, `Cannot update attendance: ${unauthorized.length} student(s) are not enrolled in this course.`);
+  }
+
+  const now = new Date();
+  const bulkOps = records.map((rec) => ({
+    updateOne: {
+      filter: {
+        studentId: rec.studentId,
+        classSessionId: session._id,
+      },
+      update: {
+        $set: {
+          status: rec.status,
+          remarks: rec.remarks || "",
+          isCorrected: true,
+          correctedBy: requestingUser._id,
+          correctedAt: now,
+        },
+        $setOnInsert: {
+          studentId: rec.studentId,
+          classSessionId: session._id,
+          subjectId: session.subjectId,
+          facultyId: session.facultyId,
+          academicSessionId: session.academicSessionId,
+          date: session.date,
+        },
+      },
+      upsert: true,
+    },
+  }));
+
+  await Attendance.bulkWrite(bulkOps);
+
+  session.lastAttendanceEditedAt = now;
+  await session.save();
+
+  return {
+    classSessionId: session._id,
+    session,
+    totalUpdated: records.length,
+    presentCount: records.filter((r) => r.status === "present").length,
+    absentCount: records.filter((r) => r.status === "absent").length,
+    lateCount: records.filter((r) => r.status === "late").length,
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CORRECT ATTENDANCE (Audit Controlled — 48h Window)
 // ─────────────────────────────────────────────────────────────────────────────
 export const correctAttendanceService = async (attendanceId, { status, remarks }, requestingUser) => {
   const attendance = await Attendance.findById(attendanceId);
@@ -212,6 +315,11 @@ export const correctAttendanceService = async (attendanceId, { status, remarks }
     if (!faculty || attendance.facultyId.toString() !== faculty._id.toString()) {
       throw new ApiError(403, "You can only correct attendance records for your own classes.");
     }
+  }
+
+  const session = await ClassSession.findById(attendance.classSessionId);
+  if (session) {
+    assertWithinAttendanceEditWindow(session);
   }
 
   attendance.status = status;

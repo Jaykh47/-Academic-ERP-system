@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { academicApi } from "../../api/academicApi";
-import { attendanceApi } from "../../api/attendanceApi";
 import { StatCard } from "../../components/common/StatCard";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
 import { Badge } from "../../components/common/Badge";
@@ -16,25 +15,33 @@ import {
 } from "lucide-react";
 
 export const FacultyDashboard = () => {
-  const { user, profile } = useAuth();
+  const { profile } = useAuth();
   const [loading, setLoading] = useState(true);
   const [subjects, setSubjects] = useState([]);
-  const [recentSessions, setRecentSessions] = useState([]);
+  const [stats, setStats] = useState({
+    assignedCoursesCount: 0,
+    classSessionsCount: 0,
+    submittedSessionsCount: 0,
+    totalStudentsCount: 0,
+  });
 
   useEffect(() => {
     const fetchFacultyData = async () => {
       try {
         setLoading(true);
-        // Fetch subjects assigned strictly to this faculty member
-        const subjectsRes = await academicApi.getMyAssignedSubjects();
-        const allSubs = subjectsRes?.data?.subjects || [];
-        setSubjects(allSubs);
-
-        // Fetch recent class sessions
-        const sessionsRes = await attendanceApi.getClassSessions({ limit: 5 });
-        setRecentSessions(sessionsRes?.data?.sessions || []);
-      } catch (err) {
-        // Tolerant
+        const res = await academicApi.getFacultyDashboard();
+        const data = res?.data || {};
+        setSubjects(data.subjects || []);
+        setStats(
+          data.stats || {
+            assignedCoursesCount: 0,
+            classSessionsCount: 0,
+            submittedSessionsCount: 0,
+            totalStudentsCount: 0,
+          }
+        );
+      } catch {
+        setSubjects([]);
       } finally {
         setLoading(false);
       }
@@ -56,10 +63,18 @@ export const FacultyDashboard = () => {
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#080C14] border border-white/[0.08] text-xs font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
               <span className="text-slate-400">FACULTY PORTAL</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-indigo-300 font-semibold">{profile?.employeeId || "FAC-001"}</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-slate-300">{profile?.designation || "Assistant Professor"}</span>
+              {profile?.employeeId && (
+                <>
+                  <span className="text-slate-600">•</span>
+                  <span className="text-indigo-300 font-semibold">{profile.employeeId}</span>
+                </>
+              )}
+              {profile?.designation && (
+                <>
+                  <span className="text-slate-600">•</span>
+                  <span className="text-slate-300">{profile.designation}</span>
+                </>
+              )}
             </div>
 
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
@@ -90,36 +105,36 @@ export const FacultyDashboard = () => {
         </div>
       </div>
 
-      {/* Metrics Row */}
+      {/* Metrics Row (100% Real DB Stats) */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <StatCard
           title="Assigned Courses"
-          value={subjects.length || 3}
-          subvalue="Current semester courses"
+          value={stats.assignedCoursesCount}
+          subvalue="Active subject assignments"
           icon={BookOpen}
           accent="melrose"
-          trend="Assigned"
+          trend={stats.assignedCoursesCount > 0 ? "Assigned" : "None assigned"}
           trendType="neutral"
         />
 
         <StatCard
           title="Class Sessions"
-          value={recentSessions.length || 18}
-          subvalue="Logged sessions"
+          value={stats.classSessionsCount}
+          subvalue={`${stats.submittedSessionsCount} submitted`}
           icon={CalendarCheck}
           accent="downy"
-          trend="Classes logged"
-          trendType="up"
+          trend={stats.classSessionsCount > 0 ? "Schedules logged" : "No sessions yet"}
+          trendType={stats.classSessionsCount > 0 ? "up" : "neutral"}
         />
 
         <StatCard
           title="Total Students"
-          value="48"
-          subvalue="Across all classes"
+          value={stats.totalStudentsCount}
+          subvalue="Enrolled across your courses"
           icon={Users}
           accent="jonquil"
-          trend="Enrolled"
-          trendType="up"
+          trend={stats.totalStudentsCount > 0 ? "Active learners" : "No enrollments"}
+          trendType={stats.totalStudentsCount > 0 ? "up" : "neutral"}
         />
       </div>
 
@@ -132,53 +147,60 @@ export const FacultyDashboard = () => {
               <h3 className="text-sm font-bold text-white tracking-tight">My Courses</h3>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              Select a course to mark attendance or enter student marks
+              Select a course to schedule classes, mark attendance, or enter student marks
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {subjects.map((sub, idx) => (
-            <div
-              key={sub._id || idx}
-              className="p-4 rounded-xl bg-[#080C14] border border-white/[0.07] hover:border-indigo-500/40 transition-all space-y-3.5 group"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0D121D] text-teal-300 border border-teal-500/20 font-bold">
-                    {sub.code}
-                  </span>
-                  <h4 className="text-sm font-bold text-white mt-1.5 group-hover:text-indigo-300 transition-colors">
-                    {sub.name}
-                  </h4>
+        {subjects.length === 0 ? (
+          <div className="py-10 text-center text-xs text-slate-400">
+            No subjects are currently assigned to your account. Contact the administrator to assign subjects in Academic Setup.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {subjects.map((sub) => (
+              <div
+                key={sub._id}
+                className="p-4 rounded-xl bg-[#080C14] border border-white/[0.07] hover:border-indigo-500/40 transition-all space-y-3.5 group"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0D121D] text-teal-300 border border-teal-500/20 font-bold">
+                      {sub.code}
+                    </span>
+                    <h4 className="text-sm font-bold text-white mt-1.5 group-hover:text-indigo-300 transition-colors">
+                      {sub.name}
+                    </h4>
+                  </div>
+                  <Badge variant="melrose">{sub.credits} Credits</Badge>
                 </div>
-                <Badge variant="melrose">
-                  {sub.credits} Credits
-                </Badge>
-              </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-white/[0.05] text-[11px] font-mono text-slate-400">
-                <span>Semester {sub.semester}</span>
-                <span className="uppercase text-slate-500">{sub.department?.code || "BCA"}</span>
-              </div>
+                <div className="flex items-center justify-between pt-2 border-t border-white/[0.05] text-[11px] font-mono text-slate-400">
+                  <span>
+                    Sem {sub.semester} • {sub.departmentId?.code || "—"}
+                    {sub.academicSessionId?.label ? ` (${sub.academicSessionId.label})` : ""}
+                  </span>
+                  <span className="text-amber-300">{sub.enrolledCount || 0} Students</span>
+                </div>
 
-              <div className="flex items-center gap-2 pt-1">
-                <Link
-                  to={`/faculty/attendance?subjectId=${sub._id}`}
-                  className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono font-medium text-slate-200 transition-all"
-                >
-                  Attendance
-                </Link>
-                <Link
-                  to={`/faculty/marks?subjectId=${sub._id}`}
-                  className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono font-medium text-indigo-300 transition-all"
-                >
-                  Enter Marks
-                </Link>
+                <div className="flex items-center gap-2 pt-1">
+                  <Link
+                    to={`/faculty/attendance?subjectId=${sub._id}`}
+                    className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono font-medium text-slate-200 transition-all"
+                  >
+                    Attendance ({sub.submittedSessionsCount || 0}/{sub.classSessionsCount || 0})
+                  </Link>
+                  <Link
+                    to={`/faculty/marks?subjectId=${sub._id}`}
+                    className="flex-1 text-center py-1.5 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-mono font-medium text-indigo-300 transition-all"
+                  >
+                    Enter Marks
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

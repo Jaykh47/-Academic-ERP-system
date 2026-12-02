@@ -17,10 +17,18 @@ export const attendanceApi = {
     return res.data;
   },
 
-  // Attendance submission (bulk) - posts to /attendance/submit with classSessionId and records array
+  // Attendance submission (bulk)
   submitAttendance: async (classSessionId, records) => {
     const res = await axiosClient.post("/attendance/submit", {
       classSessionId,
+      records,
+    });
+    return res.data;
+  },
+
+  // Edit attendance for a closed session within 48h window
+  updateSessionAttendance: async (sessionId, records) => {
+    const res = await axiosClient.patch(`/attendance/sessions/${sessionId}/records`, {
       records,
     });
     return res.data;
