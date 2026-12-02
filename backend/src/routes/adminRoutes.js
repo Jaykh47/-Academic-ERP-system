@@ -10,6 +10,8 @@ import {
   getAllFaculty,
   toggleUserStatus,
   getUserById,
+  updateUserByAdmin,
+  deleteUserByAdmin,
   updateStudentProfile,
   getAllDepartments,
   createDepartment,
@@ -50,6 +52,8 @@ router.use(protect, authorize("admin"));
 // ── USER MANAGEMENT ──────────────────────────────────────────────────────────
 router.get("/users", getAllUsers);
 router.get("/users/:userId", getUserById);
+router.patch("/users/:userId", updateUserByAdmin);
+router.delete("/users/:userId", deleteUserByAdmin);
 router.patch("/users/:userId/toggle-status", toggleUserStatus);
 
 // ── STUDENT MANAGEMENT ───────────────────────────────────────────────────────

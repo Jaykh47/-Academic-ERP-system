@@ -7,10 +7,15 @@ import Department from "../models/Department.js";
 import AcademicSession from "../models/AcademicSession.js";
 import Batch from "../models/Batch.js";
 import Enrollment from "../models/Enrollment.js";
+import Attendance from "../models/Attendance.js";
+import Marks from "../models/Marks.js";
+import Notification from "../models/Notification.js";
 import Subject from "../models/Subject.js"; // register schema for populate
 import ApiError from "../utils/ApiError.js";
 import {
   STUDENT_EXCEL_COLUMNS,
+  EMAIL_REGEX,
+  PHONE_REGEX,
   extractScalarString,
   validateAndNormalizeStudentPayload,
 } from "../utils/studentValidator.js";
@@ -674,4 +679,328 @@ export const getFacultyProfile = async (facultyId) => {
     throw new ApiError(404, "Faculty profile not found.");
   }
   return faculty;
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADMIN EDIT ANY STUDENT / FACULTY USER DETAILS
+// ─────────────────────────────────────────────────────────────────────────────
+export const updateUserByAdminService = async (userId, data = {}, requestingAdminId) => {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ApiError(404, "User not found.");
+  }
+
+  if (user.role === "admin") {
+    throw new ApiError(403, "Administrator accounts cannot be edited from the directory.");
+  }
+
+  // 1. Validate & normalize common User fields
+  if (data.name !== undefined) {
+    const cleanName = String(data.name).trim();
+    if (cleanName.length < 2 || cleanName.length > 100) {
+      throw new ApiError(422, "Full Name must be 2–100 characters.");
+    }
+    user.name = cleanName;
+  }
+
+  if (data.email !== undefined) {
+    const cleanEmail = String(data.email).trim().toLowerCase();
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      throw new ApiError(422, "Please provide a valid email address.");
+    }
+    if (cleanEmail !== user.email) {
+      const emailTaken = await User.findOne({ email: cleanEmail, _id: { $ne: user._id } }).select("_id");
+      if (emailTaken) {
+        throw new ApiError(409, `Email '${cleanEmail}' is already registered to another user.`);
+      }
+      user.email = cleanEmail;
+    }
+  }
+
+  if (data.password !== undefined && String(data.password).trim() !== "") {
+    const cleanPass = String(data.password);
+    if (cleanPass.length < 8) {
+      throw new ApiError(422, "Password must be at least 8 characters.");
+    }
+    user.password = cleanPass;
+  }
+
+  if (data.isActive !== undefined) {
+    if (user._id.toString() === requestingAdminId?.toString()) {
+      throw new ApiError(400, "You cannot change your own active status.");
+    }
+    user.isActive = Boolean(data.isActive);
+  }
+
+  // 2. Role-specific updates
+  if (user.role === "student") {
+    const student = await Student.findOne({ userId: user._id });
+    if (!student) {
+      throw new ApiError(404, "Student profile not found.");
+    }
+
+    if (data.rollNumber !== undefined) {
+      const cleanRoll = String(data.rollNumber).trim().toUpperCase();
+      if (!cleanRoll || cleanRoll.length > 20) {
+        throw new ApiError(422, "Roll Number is required and must not exceed 20 characters.");
+      }
+      if (cleanRoll !== student.rollNumber) {
+        const rollTaken = await Student.findOne({
+          rollNumber: cleanRoll,
+          _id: { $ne: student._id },
+        }).select("_id");
+        if (rollTaken) {
+          throw new ApiError(409, `Roll number '${cleanRoll}' is already registered.`);
+        }
+        student.rollNumber = cleanRoll;
+      }
+    }
+
+    if (data.enrollmentNumber !== undefined) {
+      const cleanEnroll = String(data.enrollmentNumber).trim();
+      if (!cleanEnroll) {
+        throw new ApiError(422, "Enrollment Number is required.");
+      }
+      if (cleanEnroll !== student.enrollmentNumber) {
+        const enrollTaken = await Student.findOne({
+          enrollmentNumber: cleanEnroll,
+          _id: { $ne: student._id },
+        }).select("_id");
+        if (enrollTaken) {
+          throw new ApiError(409, `Enrollment number '${cleanEnroll}' is already registered.`);
+        }
+        student.enrollmentNumber = cleanEnroll;
+      }
+    }
+
+    const targetDeptId = data.departmentId || student.departmentId;
+    if (data.departmentId !== undefined) {
+      const dept = await Department.findOne({ _id: data.departmentId, isActive: true });
+      if (!dept) throw new ApiError(404, "Selected department not found or inactive.");
+      student.departmentId = data.departmentId;
+    }
+
+    if (data.admissionSessionId !== undefined) {
+      const sess = await AcademicSession.findOne({ _id: data.admissionSessionId, isActive: true });
+      if (!sess) throw new ApiError(404, "Selected academic session not found or inactive.");
+      if (sess.departmentId.toString() !== targetDeptId.toString()) {
+        throw new ApiError(400, "Selected academic session does not belong to the student's department.");
+      }
+      student.admissionSessionId = data.admissionSessionId;
+    }
+
+    if (data.currentSemester !== undefined) {
+      const sem = parseInt(data.currentSemester, 10);
+      if (Number.isNaN(sem) || sem < 1 || sem > 8) {
+        throw new ApiError(422, "Semester must be between 1 and 8.");
+      }
+      student.currentSemester = sem;
+    }
+
+    if (data.admissionYear !== undefined) {
+      const yr = parseInt(data.admissionYear, 10);
+      const maxYear = new Date().getFullYear() + 1;
+      if (Number.isNaN(yr) || yr < 2000 || yr > maxYear) {
+        throw new ApiError(422, `Admission year must be between 2000 and ${maxYear}.`);
+      }
+      student.admissionYear = yr;
+    }
+
+    if (data.phone !== undefined) {
+      const cleanPhone = String(data.phone || "").trim();
+      if (cleanPhone && !PHONE_REGEX.test(cleanPhone)) {
+        throw new ApiError(422, "Phone number must be a valid 10-digit number.");
+      }
+      student.phone = cleanPhone;
+    }
+
+    if (data.guardianName !== undefined) {
+      const cleanGuardian = String(data.guardianName || "").trim();
+      if (cleanGuardian.length > 100) {
+        throw new ApiError(422, "Guardian name must not exceed 100 characters.");
+      }
+      student.guardianName = cleanGuardian;
+    }
+
+    if (data.status !== undefined) {
+      if (!["active", "detained", "graduated", "dropped"].includes(data.status)) {
+        throw new ApiError(422, "Invalid student status.");
+      }
+      student.status = data.status;
+    }
+
+    await user.save();
+    await student.save();
+
+    const updatedStudent = await Student.findById(student._id)
+      .populate("userId", "name email role isActive createdAt")
+      .populate("departmentId", "name code")
+      .populate("admissionSessionId", "label");
+
+    return { type: "student", user, profile: updatedStudent };
+  }
+
+  if (user.role === "faculty" || user.role === "hod") {
+    const faculty = await Faculty.findOne({ userId: user._id });
+    if (!faculty) {
+      throw new ApiError(404, "Faculty profile not found.");
+    }
+
+    const oldRole = user.role;
+    const newRole = data.role !== undefined ? data.role : oldRole;
+    if (!["faculty", "hod"].includes(newRole)) {
+      throw new ApiError(422, "Faculty role must be 'faculty' or 'hod'.");
+    }
+
+    const targetDeptId = data.departmentId || faculty.departmentId.toString();
+    if (data.departmentId !== undefined) {
+      const dept = await Department.findOne({ _id: data.departmentId, isActive: true });
+      if (!dept) throw new ApiError(404, "Selected department not found or inactive.");
+    }
+
+    if (data.employeeId !== undefined) {
+      const cleanEmp = String(data.employeeId).trim().toUpperCase();
+      if (!cleanEmp || !/^[A-Z0-9-]+$/.test(cleanEmp)) {
+        throw new ApiError(422, "Employee ID must contain only letters, numbers, and hyphens.");
+      }
+      if (cleanEmp !== faculty.employeeId) {
+        const empTaken = await Faculty.findOne({
+          employeeId: cleanEmp,
+          _id: { $ne: faculty._id },
+        }).select("_id");
+        if (empTaken) {
+          throw new ApiError(409, `Employee ID '${cleanEmp}' is already registered.`);
+        }
+        faculty.employeeId = cleanEmp;
+      }
+    }
+
+    if (data.designation !== undefined) {
+      const validDesignations = [
+        "Professor",
+        "Associate Professor",
+        "Assistant Professor",
+        "Lecturer",
+        "Lab Instructor",
+        "Guest Faculty",
+      ];
+      if (!validDesignations.includes(data.designation)) {
+        throw new ApiError(422, "Invalid faculty designation.");
+      }
+      faculty.designation = data.designation;
+    }
+
+    if (data.phone !== undefined) {
+      const cleanPhone = String(data.phone || "").trim();
+      if (cleanPhone && !PHONE_REGEX.test(cleanPhone)) {
+        throw new ApiError(422, "Phone number must be a valid 10-digit number.");
+      }
+      faculty.phone = cleanPhone;
+    }
+
+    if (data.qualification !== undefined) {
+      const cleanQual = String(data.qualification || "").trim();
+      if (cleanQual.length > 200) {
+        throw new ApiError(422, "Qualification must not exceed 200 characters.");
+      }
+      faculty.qualification = cleanQual;
+    }
+
+    // Enforce single HOD per department & keep Department.hod in sync
+    if (newRole === "hod") {
+      const deptDoc = await Department.findById(targetDeptId).select("name hod");
+      if (deptDoc?.hod && deptDoc.hod.toString() !== faculty._id.toString()) {
+        throw new ApiError(
+          409,
+          `Department '${deptDoc.name}' already has an assigned HOD. Demote the existing HOD first.`
+        );
+      }
+    }
+
+    faculty.departmentId = targetDeptId;
+    user.role = newRole;
+
+    await user.save();
+    await faculty.save();
+
+    // Update Department.hod references
+    await Department.updateMany({ hod: faculty._id }, { $set: { hod: null } });
+    if (newRole === "hod") {
+      await Department.findByIdAndUpdate(targetDeptId, { hod: faculty._id });
+    }
+
+    const updatedFaculty = await Faculty.findById(faculty._id)
+      .populate("userId", "name email role isActive createdAt")
+      .populate("departmentId", "name code");
+
+    return { type: "faculty", user, profile: updatedFaculty };
+  }
+
+  throw new ApiError(400, "Unsupported user role.");
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ADMIN DELETE USER (STUDENT OR FACULTY/HOD) WITH CLEANUP
+// ─────────────────────────────────────────────────────────────────────────────
+export const deleteUserByAdminService = async (userId, requestingAdminId) => {
+  if (userId.toString() === requestingAdminId?.toString()) {
+    throw new ApiError(400, "You cannot delete your own administrator account.");
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ApiError(404, "User not found.");
+  }
+
+  if (user.role === "admin") {
+    throw new ApiError(403, "Administrator accounts cannot be deleted.");
+  }
+
+  const executeDelete = async (mongoSession = undefined) => {
+    const opt = mongoSession ? { session: mongoSession } : {};
+
+    if (user.role === "student") {
+      const student = await Student.findOne({ userId: user._id }, null, opt);
+      if (student) {
+        await Promise.all([
+          Marks.deleteMany({ studentId: student._id }, opt),
+          Attendance.deleteMany({ studentId: student._id }, opt),
+          Enrollment.deleteMany({ studentId: student._id }, opt),
+          Student.findByIdAndDelete(student._id, opt),
+        ]);
+      }
+    } else if (user.role === "faculty" || user.role === "hod") {
+      const faculty = await Faculty.findOne({ userId: user._id }, null, opt);
+      if (faculty) {
+        await Promise.all([
+          Department.updateMany({ hod: faculty._id }, { $set: { hod: null } }, opt),
+          Subject.updateMany({ assignedFaculty: faculty._id }, { $set: { assignedFaculty: null } }, opt),
+          Faculty.findByIdAndDelete(faculty._id, opt),
+        ]);
+      }
+    }
+
+    await Notification.deleteMany({ recipientId: user._id }, opt);
+    await User.findByIdAndDelete(user._id, opt);
+  };
+
+  const dbSession = await mongoose.startSession();
+  try {
+    await dbSession.withTransaction(async () => executeDelete(dbSession));
+  } catch (err) {
+    if (isTransactionUnsupportedError(err)) {
+      await executeDelete(undefined);
+    } else {
+      throw err;
+    }
+  } finally {
+    await dbSession.endSession();
+  }
+
+  return {
+    deletedUserId: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
 };

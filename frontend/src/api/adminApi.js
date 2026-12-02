@@ -17,6 +17,16 @@ export const adminApi = {
     return res.data;
   },
 
+  updateUser: async (userId, data) => {
+    const res = await axiosClient.patch(`/admin/users/${userId}`, data);
+    return res.data;
+  },
+
+  deleteUser: async (userId) => {
+    const res = await axiosClient.delete(`/admin/users/${userId}`);
+    return res.data;
+  },
+
   // Student creation, Excel template, bulk upload & list
   createStudent: async (studentData) => {
     const res = await axiosClient.post("/admin/students", studentData);

@@ -13,10 +13,12 @@ import {
   GraduationCap,
   Briefcase,
   Building2,
-  BookOpen,
   Eye,
+  Pencil,
+  Trash2,
   UserCheck,
   UserX,
+  AlertTriangle,
 } from "lucide-react";
 
 export const UserManagementPage = () => {
@@ -24,15 +26,14 @@ export const UserManagementPage = () => {
 
   const [loading, setLoading] = useState(true);
   const [departments, setDepartments] = useState([]);
+  const [sessions, setSessions] = useState([]);
   const [students, setStudents] = useState([]);
   const [faculty, setFaculty] = useState([]);
   const [admins, setAdmins] = useState([]);
 
-  // Selection Hierarchy:
-  // 1. Department selection ('all', 'admin', or department._id)
+  // Department & Section selection
   const [selectedDeptId, setSelectedDeptId] = useState("all");
-  // 2. Section selection ('staff' or 'student' or 'admin')
-  const [activeSection, setActiveSection] = useState("staff");
+  const [activeSection, setActiveSection] = useState("staff"); // 'staff' | 'student' | 'admin'
 
   // Search & Filters
   const [search, setSearch] = useState("");
@@ -42,6 +43,9 @@ export const UserManagementPage = () => {
   // Modals
   const [isFacultyModalOpen, setIsFacultyModalOpen] = useState(false);
   const [selectedUserDetail, setSelectedUserDetail] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [editForm, setEditForm] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
   // New Faculty Form State
@@ -59,15 +63,19 @@ export const UserManagementPage = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [deptRes, studRes, facRes, adminRes] = await Promise.allSettled([
+      const [deptRes, sessRes, studRes, facRes, adminRes] = await Promise.allSettled([
         adminApi.getDepartments(),
-        adminApi.getStudents({ limit: 200 }),
-        adminApi.getFaculty({ limit: 100 }),
+        adminApi.getSessions(),
+        adminApi.getStudents({ limit: 1000 }),
+        adminApi.getFaculty({ limit: 200 }),
         adminApi.getUsers({ role: "admin", limit: 50 }),
       ]);
 
       if (deptRes.status === "fulfilled") {
         setDepartments(deptRes.value?.data?.departments || []);
+      }
+      if (sessRes.status === "fulfilled") {
+        setSessions(sessRes.value?.data?.sessions || []);
       }
       if (studRes.status === "fulfilled") {
         setStudents(studRes.value?.data?.students || []);
@@ -90,43 +98,33 @@ export const UserManagementPage = () => {
   }, []);
 
   // Compute departmental staff/student count badges
-  const getDeptStats = (deptId) => {
-    if (deptId === "all") {
+  const currentStats = useMemo(() => {
+    if (selectedDeptId === "all") {
       return {
         staff: faculty.length,
         students: students.length,
         admins: admins.length,
-        total: faculty.length + students.length + admins.length,
-      };
-    }
-    if (deptId === "admin") {
-      return {
-        staff: 0,
-        students: 0,
-        admins: admins.length,
-        total: admins.length,
       };
     }
     const staffCount = faculty.filter(
-      (f) => (f.departmentId?._id || f.departmentId) === deptId
+      (f) => (f.departmentId?._id || f.departmentId) === selectedDeptId
     ).length;
     const studentCount = students.filter(
-      (s) => (s.departmentId?._id || s.departmentId) === deptId
+      (s) => (s.departmentId?._id || s.departmentId) === selectedDeptId
     ).length;
     return {
       staff: staffCount,
       students: studentCount,
-      admins: 0,
-      total: staffCount + studentCount,
+      admins: admins.length,
     };
-  };
+  }, [selectedDeptId, faculty, students, admins]);
 
-  // Find active department object
+  // Active department label for panel header
   const activeDepartment = useMemo(() => {
+    if (activeSection === "admin") return { name: "System Administrators", code: "ADMIN" };
     if (selectedDeptId === "all") return { name: "All Academic Departments", code: "ALL" };
-    if (selectedDeptId === "admin") return { name: "Administration", code: "ADMIN" };
     return departments.find((d) => d._id === selectedDeptId) || { name: "Department", code: "DEPT" };
-  }, [selectedDeptId, departments]);
+  }, [selectedDeptId, activeSection, departments]);
 
   // Filtered records
   const filteredRecords = useMemo(() => {
@@ -137,7 +135,7 @@ export const UserManagementPage = () => {
         ...f,
         _itemType: "faculty",
       }));
-      if (selectedDeptId !== "all" && selectedDeptId !== "admin") {
+      if (selectedDeptId !== "all") {
         list = list.filter(
           (f) => (f.departmentId?._id || f.departmentId) === selectedDeptId
         );
@@ -147,7 +145,7 @@ export const UserManagementPage = () => {
         ...s,
         _itemType: "student",
       }));
-      if (selectedDeptId !== "all" && selectedDeptId !== "admin") {
+      if (selectedDeptId !== "all") {
         list = list.filter(
           (s) => (s.departmentId?._id || s.departmentId) === selectedDeptId
         );
@@ -170,8 +168,15 @@ export const UserManagementPage = () => {
         const name = (u.name || "").toLowerCase();
         const email = (u.email || "").toLowerCase();
         const roll = (item.rollNumber || "").toLowerCase();
+        const enroll = (item.enrollmentNumber || "").toLowerCase();
         const emp = (item.employeeId || "").toLowerCase();
-        return name.includes(q) || email.includes(q) || roll.includes(q) || emp.includes(q);
+        return (
+          name.includes(q) ||
+          email.includes(q) ||
+          roll.includes(q) ||
+          enroll.includes(q) ||
+          emp.includes(q)
+        );
       });
     }
 
@@ -268,16 +273,126 @@ export const UserManagementPage = () => {
     }
   };
 
-  const handleSelectDepartment = (deptId) => {
-    setSelectedDeptId(deptId);
-    if (deptId === "admin") {
-      setActiveSection("admin");
-    } else if (activeSection === "admin") {
-      setActiveSection("staff");
+  // Open Edit Modal for any Student or Faculty
+  const handleOpenEditModal = (item, e) => {
+    if (e) e.stopPropagation();
+    const userObj = item.userId || item;
+    const role = userObj.role || (item.rollNumber ? "student" : "faculty");
+    if (role === "admin") return;
+
+    const isStudent = role === "student" || Boolean(item.rollNumber);
+    setEditTarget({ ...item, _resolvedRole: role, _isStudent: isStudent, _userId: userObj._id });
+
+    if (isStudent) {
+      setEditForm({
+        name: userObj.name || "",
+        email: userObj.email || "",
+        password: "",
+        rollNumber: item.rollNumber || "",
+        enrollmentNumber: item.enrollmentNumber || "",
+        departmentId: item.departmentId?._id || item.departmentId || "",
+        admissionSessionId: item.admissionSessionId?._id || item.admissionSessionId || "",
+        currentSemester: item.currentSemester || 1,
+        admissionYear: item.admissionYear || new Date().getFullYear(),
+        phone: item.phone || "",
+        guardianName: item.guardianName || "",
+        status: item.status || "active",
+      });
+    } else {
+      setEditForm({
+        name: userObj.name || "",
+        email: userObj.email || "",
+        password: "",
+        employeeId: item.employeeId || "",
+        role: role,
+        designation: item.designation || "Assistant Professor",
+        departmentId: item.departmentId?._id || item.departmentId || "",
+        phone: item.phone || "",
+        qualification: item.qualification || "",
+      });
+    }
+    setSelectedUserDetail(null);
+  };
+
+  const handleEditDepartmentChange = (newDeptId) => {
+    if (!editTarget?._isStudent) {
+      setEditForm((prev) => ({ ...prev, departmentId: newDeptId }));
+      return;
+    }
+    const matchingSess = sessions.find(
+      (s) => (s.departmentId?._id || s.departmentId) === newDeptId
+    );
+    setEditForm((prev) => ({
+      ...prev,
+      departmentId: newDeptId,
+      admissionSessionId: matchingSess?._id || "",
+    }));
+  };
+
+  const handleSaveEditUser = async (e) => {
+    e.preventDefault();
+    if (!editTarget || !editForm) return;
+    try {
+      setSubmitting(true);
+      const payload = { ...editForm };
+      if (!payload.password) delete payload.password;
+      if (editTarget._isStudent) {
+        payload.currentSemester = parseInt(payload.currentSemester, 10);
+        payload.admissionYear = parseInt(payload.admissionYear, 10);
+        if (!payload.admissionSessionId) delete payload.admissionSessionId;
+      }
+
+      await adminApi.updateUser(editTarget._userId, payload);
+      success(`Updated ${payload.name} successfully!`);
+      setEditTarget(null);
+      setEditForm(null);
+      fetchData();
+    } catch (err) {
+      error(formatApiError(err, "Failed to update user details"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const currentStats = getDeptStats(selectedDeptId);
+  // Open Delete Confirmation Modal
+  const handleOpenDeleteModal = (item, e) => {
+    if (e) e.stopPropagation();
+    const userObj = item.userId || item;
+    const role = userObj.role || (item.rollNumber ? "student" : "faculty");
+    if (role === "admin") return;
+
+    setDeleteTarget({
+      userId: userObj._id,
+      name: userObj.name,
+      email: userObj.email,
+      role,
+      identifier: item.rollNumber || item.employeeId || "",
+    });
+    setSelectedUserDetail(null);
+  };
+
+  const handleConfirmDeleteUser = async () => {
+    if (!deleteTarget) return;
+    try {
+      setSubmitting(true);
+      await adminApi.deleteUser(deleteTarget.userId);
+      success(`User '${deleteTarget.name}' deleted permanently.`);
+      setDeleteTarget(null);
+      fetchData();
+    } catch (err) {
+      error(formatApiError(err, "Failed to delete user"));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Sessions filtered by edit student's selected department
+  const editStudentDeptSessions = useMemo(() => {
+    if (!editForm?.departmentId) return sessions;
+    return sessions.filter(
+      (s) => (s.departmentId?._id || s.departmentId) === editForm.departmentId
+    );
+  }, [sessions, editForm?.departmentId]);
 
   return (
     <div className="space-y-6">
@@ -294,7 +409,7 @@ export const UserManagementPage = () => {
             User Directory & Access Control
           </h1>
           <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-            Browse students and faculty by department and manage login access.
+            Filter students and faculty by department, edit profiles, manage login access, or remove users.
           </p>
         </div>
 
@@ -309,256 +424,79 @@ export const UserManagementPage = () => {
         </div>
       </div>
 
-      {/* ── LEVEL 1: DEPARTMENT SELECTOR ── */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-            <Building2 className="w-3.5 h-3.5 text-teal-400" />
-            DEPARTMENTS
-          </span>
-          <span className="text-[11px] font-mono text-slate-500">
-            {departments.length} Departments
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* All Departments Option */}
-          {(() => {
-            const allStats = getDeptStats("all");
-            const isSelected = selectedDeptId === "all";
-            return (
-              <button
-                type="button"
-                onClick={() => handleSelectDepartment("all")}
-                className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
-                  isSelected
-                    ? "bg-[#0E1626] border-teal-500/50 shadow-[0_4px_20px_-2px_rgba(20,184,166,0.15),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-                    : "bg-[#0D121D]/80 border-white/[0.07] hover:border-white/20 hover:bg-[#111724]"
-                }`}
-              >
-                {isSelected && (
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-teal-400 rounded-t-xl" />
-                )}
-
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold border ${
-                        isSelected
-                          ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
-                          : "bg-white/[0.04] text-slate-400 border-white/10"
-                      }`}
-                    >
-                      ALL
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-white tracking-tight">
-                        All Departments
-                      </h4>
-                      <span className="text-[10px] font-mono text-slate-500">
-                        Entire College
-                      </span>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <span className="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-white/[0.05] flex items-center justify-between text-[11px] font-mono text-slate-400">
-                  <span>{allStats.staff} Faculty</span>
-                  <span className="text-slate-600">•</span>
-                  <span>{allStats.students} Students</span>
-                </div>
-              </button>
-            );
-          })()}
-
-          {/* Department Cards */}
-          {departments.map((d) => {
-            const stats = getDeptStats(d._id);
-            const isSelected = selectedDeptId === d._id;
-            return (
-              <button
-                key={d._id}
-                type="button"
-                onClick={() => handleSelectDepartment(d._id)}
-                className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
-                  isSelected
-                    ? "bg-[#0E1626] border-teal-500/50 shadow-[0_4px_20px_-2px_rgba(20,184,166,0.15),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-                    : "bg-[#0D121D]/80 border-white/[0.07] hover:border-white/20 hover:bg-[#111724]"
-                }`}
-              >
-                {isSelected && (
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-teal-400 rounded-t-xl" />
-                )}
-
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold border ${
-                        isSelected
-                          ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
-                          : "bg-white/[0.04] text-slate-400 border-white/10"
-                      }`}
-                    >
-                      {d.code}
-                    </div>
-                    <div className="overflow-hidden">
-                      <h4 className="text-xs font-bold text-white tracking-tight truncate max-w-[130px]" title={d.name}>
-                        {d.name}
-                      </h4>
-                      <span className="text-[10px] font-mono text-slate-500">
-                        {d.code}
-                      </span>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <span className="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-white/[0.05] flex items-center justify-between text-[11px] font-mono text-slate-400">
-                  <span className="text-indigo-300">{stats.staff} Faculty</span>
-                  <span className="text-slate-600">•</span>
-                  <span className="text-amber-300">{stats.students} Students</span>
-                </div>
-              </button>
-            );
-          })}
-
-          {/* Administrators Option */}
-          {(() => {
-            const adminStats = getDeptStats("admin");
-            const isSelected = selectedDeptId === "admin";
-            return (
-              <button
-                type="button"
-                onClick={() => handleSelectDepartment("admin")}
-                className={`relative p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-3 ${
-                  isSelected
-                    ? "bg-[#0E1626] border-teal-500/50 shadow-[0_4px_20px_-2px_rgba(20,184,166,0.15),inset_0_1px_0_0_rgba(255,255,255,0.06)]"
-                    : "bg-[#0D121D]/80 border-white/[0.07] hover:border-white/20 hover:bg-[#111724]"
-                }`}
-              >
-                {isSelected && (
-                  <div className="absolute top-0 left-0 right-0 h-[2px] bg-teal-400 rounded-t-xl" />
-                )}
-
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono text-xs font-bold border ${
-                        isSelected
-                          ? "bg-teal-500/15 text-teal-300 border-teal-500/30"
-                          : "bg-white/[0.04] text-slate-400 border-white/10"
-                      }`}
-                    >
-                      <Shield className="w-4 h-4 text-teal-400" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-white tracking-tight">
-                        Administrators
-                      </h4>
-                      <span className="text-[10px] font-mono text-slate-500">
-                        Admin Team
-                      </span>
-                    </div>
-                  </div>
-                  {isSelected && (
-                    <span className="w-2 h-2 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-white/[0.05] flex items-center justify-between text-[11px] font-mono text-slate-400">
-                  <span className="text-teal-300">{adminStats.admins} Admins</span>
-                  <span className="text-slate-500">System</span>
-                </div>
-              </button>
-            );
-          })()}
-        </div>
-      </div>
-
-      {/* ── LEVEL 2 & 3 CONTAINER: SECTION SELECTOR & ROSTER TABLE ── */}
+      {/* ── DIRECTORY CONTAINER: SECTION SWITCHER, DEPARTMENT FILTER & ROSTER TABLE ── */}
       <div className="rounded-xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-5 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] space-y-5">
         {/* Section Header & Segmented Switcher */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/[0.06] gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-300 border border-teal-500/20 font-bold">
-                {activeDepartment?.code || "DEPT"}
+                {activeDepartment?.code || "ALL"}
               </span>
               <h2 className="text-base font-bold text-white tracking-tight">
-                {activeDepartment?.name || "Academic Department"}
+                {activeDepartment?.name || "All Academic Departments"}
               </h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Select between Faculty or Students to view members.
+              Select a role category and filter members by department, semester, or status.
             </p>
           </div>
 
           {/* Segmented Switcher */}
-          <div className="inline-flex items-center p-1 rounded-lg bg-[#080C14] border border-white/[0.08] self-start sm:self-auto">
-            {selectedDeptId !== "admin" && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setActiveSection("staff")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                    activeSection === "staff"
-                      ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Faculty & Staff</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-indigo-300 border border-white/[0.06]">
-                    {currentStats.staff}
-                  </span>
-                </button>
+          <div className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#080C14] border border-white/[0.08] self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => setActiveSection("staff")}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                activeSection === "staff"
+                  ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
+              <span>Faculty & Staff</span>
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-indigo-300 border border-white/[0.06]">
+                {currentStats.staff}
+              </span>
+            </button>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveSection("student")}
-                  className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                    activeSection === "student"
-                      ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
-                      : "text-slate-400 hover:text-slate-200"
-                  }`}
-                >
-                  <GraduationCap className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Students</span>
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-amber-300 border border-white/[0.06]">
-                    {currentStats.students}
-                  </span>
-                </button>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveSection("student")}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                activeSection === "student"
+                  ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <GraduationCap className="w-3.5 h-3.5 text-amber-400" />
+              <span>Students</span>
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-amber-300 border border-white/[0.06]">
+                {currentStats.students}
+              </span>
+            </button>
 
-            {(selectedDeptId === "all" || selectedDeptId === "admin") && (
-              <button
-                type="button"
-                onClick={() => setActiveSection("admin")}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                  activeSection === "admin"
-                    ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                <Shield className="w-3.5 h-3.5 text-teal-400" />
-                <span>Administrators</span>
-                <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-teal-300 border border-white/[0.06]">
-                  {currentStats.admins}
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setActiveSection("admin")}
+              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                activeSection === "admin"
+                  ? "bg-[#151D2E] text-white shadow-sm border border-white/10 font-semibold"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5 text-teal-400" />
+              <span>Administrators</span>
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#0A0E17] text-teal-300 border border-white/[0.06]">
+                {currentStats.admins}
+              </span>
+            </button>
           </div>
         </div>
 
-        {/* Search & Filters */}
-        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:w-80">
+        {/* Search & Department / Semester / Status Filters */}
+        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+          <div className="relative w-full lg:w-80">
             <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -568,14 +506,33 @@ export const UserManagementPage = () => {
                 activeSection === "staff"
                   ? "Search faculty by name, email, employee ID..."
                   : activeSection === "student"
-                  ? "Search students by name, roll no, email..."
+                  ? "Search students by name, roll no, enrollment..."
                   : "Search admins by name or email..."
               }
               className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50 transition-all placeholder:text-slate-500"
             />
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Department Filter */}
+            {activeSection !== "admin" && (
+              <div className="flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-teal-400" />
+                <select
+                  value={selectedDeptId}
+                  onChange={(e) => setSelectedDeptId(e.target.value)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#080C14] border border-white/[0.08] text-slate-200 text-xs font-mono outline-none focus:border-teal-400/50"
+                >
+                  <option value="all">All Departments</option>
+                  {departments.map((d) => (
+                    <option key={d._id} value={d._id}>
+                      {d.code} — {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             {/* Semester Filter (Only for Students) */}
             {activeSection === "student" && (
               <select
@@ -606,8 +563,8 @@ export const UserManagementPage = () => {
               </select>
             </div>
 
-            <span className="text-[11px] text-slate-500 font-mono hidden md:inline-block">
-              {filteredRecords.length} records
+            <span className="text-[11px] text-slate-500 font-mono">
+              {filteredRecords.length} record{filteredRecords.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
@@ -640,7 +597,7 @@ export const UserManagementPage = () => {
                 )}
                 <th className="py-2.5 px-4 font-semibold text-center">Status</th>
                 <th className="py-2.5 px-4 font-semibold text-center">Login Access</th>
-                <th className="py-2.5 px-4 font-semibold text-right">Profile</th>
+                <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.04]">
@@ -768,16 +725,46 @@ export const UserManagementPage = () => {
                         )}
                       </td>
 
-                      {/* Profile Button */}
+                      {/* Actions: View / Edit / Delete */}
                       <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedUserDetail(item)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white text-[11px] font-mono transition-all cursor-pointer"
-                        >
-                          <Eye className="w-3 h-3 text-teal-400" />
-                          <span>View</span>
-                        </button>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUserDetail(item);
+                            }}
+                            title="View Profile"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-300 hover:text-white text-[11px] font-mono transition-all cursor-pointer"
+                          >
+                            <Eye className="w-3 h-3 text-teal-400" />
+                            <span>View</span>
+                          </button>
+
+                          {role !== "admin" && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={(e) => handleOpenEditModal(item, e)}
+                                title="Edit User Details"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 text-[11px] font-mono transition-all cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span>Edit</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={(e) => handleOpenDeleteModal(item, e)}
+                                title="Delete User"
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-[11px] font-mono transition-all cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span>Delete</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -789,7 +776,7 @@ export const UserManagementPage = () => {
                       <Users className="w-7 h-7 text-slate-600" />
                       <p className="font-semibold text-white">No matching records found</p>
                       <p className="text-xs text-slate-500 max-w-sm">
-                        There are currently no {activeSection === "staff" ? "faculty members" : activeSection === "student" ? "students" : "users"} registered under this department filter.
+                        No {activeSection === "staff" ? "faculty members" : activeSection === "student" ? "students" : "administrators"} matched the active filters.
                       </p>
                     </div>
                   </td>
@@ -818,7 +805,6 @@ export const UserManagementPage = () => {
 
             return (
               <div className="space-y-4">
-                {/* User Header Card */}
                 <div className="p-4 rounded-xl bg-[#080C14] border border-white/[0.08] flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 flex items-center justify-center font-mono font-bold text-lg text-teal-300 shrink-0">
@@ -847,9 +833,7 @@ export const UserManagementPage = () => {
                   </div>
                 </div>
 
-                {/* Details Grid */}
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  {/* Department */}
                   <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
                     <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Department</span>
                     <p className="font-semibold text-white mt-0.5">
@@ -862,7 +846,6 @@ export const UserManagementPage = () => {
                     )}
                   </div>
 
-                  {/* ID */}
                   <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
                     <span className="text-[10px] uppercase font-mono font-bold text-slate-500">
                       {isStudent ? "Roll Number" : isFaculty ? "Employee ID" : "Account ID"}
@@ -872,7 +855,6 @@ export const UserManagementPage = () => {
                     </p>
                   </div>
 
-                  {/* Student Details */}
                   {isStudent && (
                     <>
                       <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
@@ -897,15 +879,15 @@ export const UserManagementPage = () => {
                       </div>
 
                       <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
-                        <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Guardian Contact</span>
+                        <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Guardian / Phone</span>
                         <p className="font-semibold text-white mt-0.5">
                           {selectedUserDetail.guardianName || "Not provided"}
+                          {selectedUserDetail.phone ? ` (${selectedUserDetail.phone})` : ""}
                         </p>
                       </div>
                     </>
                   )}
 
-                  {/* Faculty Details */}
                   {isFaculty && (
                     <>
                       <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
@@ -926,32 +908,41 @@ export const UserManagementPage = () => {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                   {role !== "admin" ? (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(userObj._id)}
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        isActive
-                          ? "bg-rose-500/10 border border-rose-500/30 text-rose-300 hover:bg-rose-500/20"
-                          : "bg-teal-500/10 border border-teal-500/30 text-teal-300 hover:bg-teal-500/20"
-                      }`}
-                    >
-                      {isActive ? (
-                        <>
-                          <UserX className="w-3.5 h-3.5 text-rose-400" />
-                          <span>Deactivate Account</span>
-                        </>
-                      ) : (
-                        <>
-                          <UserCheck className="w-3.5 h-3.5 text-teal-400" />
-                          <span>Activate Account</span>
-                        </>
-                      )}
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleToggleStatus(userObj._id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                          isActive
+                            ? "bg-amber-500/10 border border-amber-500/30 text-amber-300 hover:bg-amber-500/20"
+                            : "bg-teal-500/10 border border-teal-500/30 text-teal-300 hover:bg-teal-500/20"
+                        }`}
+                      >
+                        {isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                        <span>{isActive ? "Deactivate" : "Activate"}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditModal(selectedUserDetail)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/25 text-xs font-semibold cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleOpenDeleteModal(selectedUserDetail)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-semibold cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </div>
                   ) : (
                     <span className="text-xs text-slate-500 font-mono">
-                      Administrator account cannot be modified.
+                      Administrator account is protected.
                     </span>
                   )}
 
@@ -966,6 +957,375 @@ export const UserManagementPage = () => {
               </div>
             );
           })()}
+        </Modal>
+      )}
+
+      {/* ── EDIT USER MODAL (STUDENT OR FACULTY) ── */}
+      {editTarget && editForm && (
+        <Modal
+          isOpen={true}
+          onClose={() => {
+            setEditTarget(null);
+            setEditForm(null);
+          }}
+          title={editTarget._isStudent ? "Edit Student Details" : "Edit Faculty Details"}
+          subtitle={`${editForm.name} • ${editTarget._resolvedRole?.toUpperCase()}`}
+          maxWidth="max-w-lg"
+        >
+          <form onSubmit={handleSaveEditUser} className="space-y-3.5">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                  Email Address *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                New Password (Optional — leave blank to keep unchanged)
+              </label>
+              <input
+                type="password"
+                minLength={8}
+                value={editForm.password}
+                onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                placeholder="Min 8 chars only if resetting password"
+                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+              />
+            </div>
+
+            {editTarget._isStudent ? (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Roll Number *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.rollNumber}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, rollNumber: e.target.value.toUpperCase() })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs font-mono uppercase outline-none focus:border-teal-400/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Enrollment Number *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.enrollmentNumber}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, enrollmentNumber: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs font-mono outline-none focus:border-teal-400/50"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Department *
+                    </label>
+                    <select
+                      value={editForm.departmentId}
+                      onChange={(e) => handleEditDepartmentChange(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    >
+                      {departments.map((d) => (
+                        <option key={d._id} value={d._id}>
+                          {d.name} ({d.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Academic Session
+                    </label>
+                    <select
+                      value={editForm.admissionSessionId}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, admissionSessionId: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    >
+                      {editStudentDeptSessions.length === 0 ? (
+                        <option value="">No sessions in this dept</option>
+                      ) : (
+                        editStudentDeptSessions.map((s) => (
+                          <option key={s._id} value={s._id}>
+                            {s.label} {s.isCurrent ? "(Current)" : ""}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Semester
+                    </label>
+                    <select
+                      value={editForm.currentSemester}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, currentSemester: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
+                        <option key={sem} value={sem}>
+                          Sem {sem}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Admission Year
+                    </label>
+                    <input
+                      type="number"
+                      min={2000}
+                      max={new Date().getFullYear() + 1}
+                      value={editForm.admissionYear}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, admissionYear: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Academic Status
+                    </label>
+                    <select
+                      value={editForm.status}
+                      onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    >
+                      <option value="active">Active</option>
+                      <option value="detained">Detained</option>
+                      <option value="graduated">Graduated</option>
+                      <option value="dropped">Dropped</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.phone}
+                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                      placeholder="10-digit phone"
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Guardian Name
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.guardianName}
+                      onChange={(e) => setEditForm({ ...editForm, guardianName: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                    />
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Employee ID *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.employeeId}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, employeeId: e.target.value.toUpperCase() })
+                      }
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs font-mono uppercase outline-none focus:border-indigo-400/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Role
+                    </label>
+                    <select
+                      value={editForm.role}
+                      onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-indigo-400/50"
+                    >
+                      <option value="faculty">Faculty Member</option>
+                      <option value="hod">Head of Department (HOD)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Designation
+                    </label>
+                    <select
+                      value={editForm.designation}
+                      onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-indigo-400/50"
+                    >
+                      <option value="Assistant Professor">Assistant Professor</option>
+                      <option value="Associate Professor">Associate Professor</option>
+                      <option value="Professor">Professor</option>
+                      <option value="Lecturer">Lecturer</option>
+                      <option value="Lab Instructor">Lab Instructor</option>
+                      <option value="Guest Faculty">Guest Faculty</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="col-span-1">
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Department *
+                    </label>
+                    <select
+                      value={editForm.departmentId}
+                      onChange={(e) => handleEditDepartmentChange(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-indigo-400/50"
+                    >
+                      {departments.map((d) => (
+                        <option key={d._id} value={d._id}>
+                          {d.code} — {d.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.phone}
+                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                      placeholder="10-digit phone"
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-indigo-400/50"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+                      Qualification
+                    </label>
+                    <input
+                      type="text"
+                      value={editForm.qualification}
+                      onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
+                      placeholder="e.g. Ph.D, M.Tech"
+                      className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-indigo-400/50"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.06]">
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(null);
+                  setEditForm(null);
+                }}
+                className="px-3.5 py-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white text-xs font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="px-4 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs cursor-pointer"
+              >
+                {submitting ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* ── DELETE USER CONFIRMATION MODAL ── */}
+      {deleteTarget && (
+        <Modal
+          isOpen={true}
+          onClose={() => setDeleteTarget(null)}
+          title="Delete User Account"
+          subtitle={`${deleteTarget.name} (${deleteTarget.role?.toUpperCase()})`}
+        >
+          <div className="space-y-4">
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 space-y-1.5">
+              <div className="font-bold text-rose-300 flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4" />
+                Permanent Account Deletion
+              </div>
+              <p className="leading-relaxed">
+                Are you sure you want to delete <strong>{deleteTarget.name}</strong> (
+                <span className="font-mono">{deleteTarget.email}</span>
+                {deleteTarget.identifier ? ` • ${deleteTarget.identifier}` : ""})?
+              </p>
+              <p className="text-slate-300">
+                {deleteTarget.role === "student"
+                  ? "This permanently deletes their user account, student profile, enrollments, attendance, and marks records."
+                  : "This permanently deletes their faculty account and unassigns them from any subjects or department HOD role."}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="px-4 py-2 rounded-xl bg-charcoal-elevated text-alice-muted text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handleConfirmDeleteUser}
+                className="px-5 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs uppercase cursor-pointer disabled:opacity-50"
+              >
+                {submitting ? "Deleting..." : "Delete User"}
+              </button>
+            </div>
+          </div>
         </Modal>
       )}
 

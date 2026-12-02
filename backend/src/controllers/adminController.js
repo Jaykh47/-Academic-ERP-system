@@ -10,6 +10,8 @@ import {
   createFacultyUser,
   generateStudentExcelTemplateBuffer,
   bulkImportStudentsFromExcelService,
+  updateUserByAdminService,
+  deleteUserByAdminService,
 } from "../services/userService.js";
 import { getPaginationParams, buildPaginationMeta } from "../utils/pagination.js";
 
@@ -344,6 +346,40 @@ export const getUserById = async (req, res, next) => {
         user,
         profile,
       })
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// PATCH /api/v1/admin/users/:userId
+// Edit student or faculty details
+// ─────────────────────────────────────────────────────────────────────────────
+export const updateUserByAdmin = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const result = await updateUserByAdminService(userId, req.body, req.user._id);
+
+    res.status(200).json(
+      new ApiResponse(200, `User '${result.user.name}' updated successfully.`, result)
+    );
+  } catch (error) {
+    next(error);
+  }
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DELETE /api/v1/admin/users/:userId
+// Delete student or faculty user and clean up linked records
+// ─────────────────────────────────────────────────────────────────────────────
+export const deleteUserByAdmin = async (req, res, next) => {
+  try {
+    const { userId } = req.params;
+    const result = await deleteUserByAdminService(userId, req.user._id);
+
+    res.status(200).json(
+      new ApiResponse(200, `User '${result.name}' deleted successfully.`, result)
     );
   } catch (error) {
     next(error);
