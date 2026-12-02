@@ -84,13 +84,6 @@ export const Navbar = ({ onToggleSidebar }) => {
         </div>
       </div>
 
-      {/* Center: Live Academic Term Indicator */}
-      <div className="hidden lg:flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D131F] border border-white/[0.06] text-xs font-mono">
-        <span className="text-slate-400">Academic Year 2024–2025</span>
-        <span className="text-slate-600">•</span>
-        <span className="text-teal-400 font-medium">Active Term</span>
-      </div>
-
       {/* Right: Actions, Notifications, Role chip & Logout */}
       <div className="flex items-center gap-2 md:gap-3.5">
         {/* Role Pill */}

@@ -892,7 +892,7 @@ export const UserManagementPage = () => {
                       <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Academic Session</span>
                         <p className="font-semibold text-white mt-0.5">
-                          {selectedUserDetail.admissionSessionId?.label || "2024-2025"}
+                          {selectedUserDetail.admissionSessionId?.label || "N/A"}
                         </p>
                       </div>
 

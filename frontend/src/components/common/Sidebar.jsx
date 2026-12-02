@@ -154,7 +154,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
           <div className="flex items-center justify-between px-1 text-[10px] font-mono text-slate-500">
             <span>COLLEGE PORTAL</span>
-            <span>ACTIVE TERM</span>
+            <span>{role === "admin" ? "ADMINISTRATION" : "ACADEMIC"}</span>
           </div>
         </div>
       </aside>

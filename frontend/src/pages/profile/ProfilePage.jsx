@@ -205,7 +205,7 @@ export const ProfilePage = () => {
     profile?.departmentId?.name ||
     (typeof profile?.departmentId === "string" ? profile.departmentId : "Computer Applications");
   const departmentCode = profile?.departmentId?.code || "BCA";
-  const sessionLabel = profile?.admissionSessionId?.label || "2024-2025";
+  const sessionLabel = profile?.admissionSessionId?.label || "N/A";
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
