@@ -1,58 +1,89 @@
-# College Attendance and Academic Progress Tracker
-### Production-Grade MERN Stack Backend API | RESTful MVC Architecture
+# AcademiaPortal — College Attendance & Academic ERP System
+### Full-Stack MERN Application (`React 19 + Vite + Tailwind CSS v4` & `Node.js + Express 5 + MongoDB`)
 
-A scalable, secure, and production-quality academic management backend designed for higher-education colleges and universities. The system streamlines student attendance, examination grading, institutional analytics, rule-based academic risk detection, in-app notifications, and official transcript generation (PDF & Excel).
+A role-based academic ERP system for higher-education institutions covering department-scoped academic setup, semester batch management, all-or-nothing Excel student intake, schedule-gated attendance with a 48-hour edit window, CBCS grading/SGPA gating with a 48-hour lock window, analytics, in-app notifications, and official PDF/Excel exports.
 
 ---
 
-## 🏗️ System Architecture & Request Flow
-
-The backend follows an enterprise MVC pattern with a decoupled Service Layer to maintain lightweight controllers and testable business logic:
+## 🏗️ System Architecture
 
 ```
-Client Request (Browser / Postman / Mobile)
-        │
-    Rate Limiter & Security Headers (Helmet, CORS)
-        │
-    Express URL Router (/api/v1/...)
-        │
-    Authentication Middleware (JWT verification + Cookie handling)
-        │
-    Authorization Middleware (Role-Based Access Control + Resource Ownership)
-        │
-    Input Validation Middleware (express-validator schema chains)
-        │
-    Controller (HTTP orchestration, response formatting)
-        │
-    Service Layer (Domain business logic, transactional integrity, aggregation)
-        │
-    Mongoose Model (Schema validation, indexes, pre/post hooks)
-        │
-    MongoDB (Database persistence)
-        │
-    Standardized JSON / Binary Stream (ApiResponse / PDFKit / ExcelJS)
+AcademiaPortal
+├── frontend/                  # React 19 + Vite 8 + Tailwind CSS v4 SPA
+│   ├── src/api/               # Axios clients (auth, admin, academic, attendance, marks, reports, notifications)
+│   ├── src/context/           # AuthContext (JWT + silent refresh) & ToastContext
+│   ├── src/layouts/           # AppLayout with Navbar & role-aware Sidebar
+│   └── src/pages/
+│       ├── admin/             # AdminDashboard, AcademicSetupPage (3-level drill-down), UserManagementPage
+│       ├── faculty/           # FacultyDashboard (live synced), ClassAttendancePage, MarksEntryPage
+│       ├── student/           # StudentDashboard, StudentAttendance (Grid/Table), StudentPerformance, Notifications
+│       └── profile/           # Universal Profile & Password Security
+│
+└── backend/                   # Express 5 REST API (MVC + Service Layer)
+    └── src/
+        ├── controllers/       # Route orchestration & response formatting
+        ├── services/          # Business logic, bulk validation, transactions, PDF/Excel streams
+        ├── models/            # 13 Mongoose schemas with compound unique indexes
+        ├── middleware/        # JWT protect, RBAC authorize, express-validator, multer, error handling
+        ├── utils/             # ApiResponse, ApiError, gradeCalculator, studentValidator
+        └── scripts/           # seedDatabase.js, seedAdmin.js, resetKeepAdmin.js
 ```
 
 ---
 
 ## 🛠️ Technology Stack
 
+### Frontend
 | Technology | Purpose |
 |---|---|
-| **Node.js** (v18+) | JavaScript runtime with ES Modules (`import`/`export`) |
-| **Express.js** (v5) | HTTP server & routing framework |
-| **MongoDB** | Document database |
-| **Mongoose** (v9) | ODM, schema-level validation, compound indexes |
-| **JWT (`jsonwebtoken`)** | Short-lived access tokens & rotating refresh tokens |
-| **bcryptjs** | Password hashing with cost factor 12 |
-| **Helmet** | HTTP security headers (clickjacking, XSS, MIME sniffing) |
-| **CORS** | Configurable cross-origin resource sharing |
-| **express-rate-limit** | Multi-tier brute-force attack prevention |
-| **express-validator** | Request body and URL parameter validation |
-| **PDFKit** | Vector PDF transcript and roster rendering |
-| **ExcelJS** | Styled `.xlsx` workbook spreadsheet export |
-| **cookie-parser** | HTTP-only cookie parsing |
-| **dotenv** | Environment variable management |
+| **React 19** & **React Router v7** | Component UI and role-protected routing |
+| **Vite 8** | Fast HMR dev server and production bundler |
+| **Tailwind CSS v4** | Obsidian/teal/indigo/amber responsive design system |
+| **Axios** | HTTP client with JWT interceptor & refresh token handling |
+| **Recharts** & **Lucide React** | Academic analytics charts and UI iconography |
+
+### Backend
+| Technology | Purpose |
+|---|---|
+| **Node.js (v18+)** & **Express.js v5** | ES Module API server |
+| **MongoDB** & **Mongoose v9** | Document database, compound indexes, aggregation pipelines |
+| **JWT (`jsonwebtoken`)** & **bcryptjs** | Access/refresh token rotation & cost-12 password hashing |
+| **Multer** & **ExcelJS** | `.xlsx`/`.xls` upload parsing, template generation, and exports |
+| **PDFKit** | Official Student Grade Card & Attendance Roster PDFs |
+| **express-validator**, **Helmet**, **CORS**, **express-rate-limit** | Validation, security headers, CORS, and rate limiting |
+
+---
+
+## ✨ Key Workflows & Business Rules
+
+### 1. Hierarchical Admin Academic Setup
+`Department` $\to$ `Academic Session` $\to$ `Batch & Students`
+* **Department-Scoped Sessions**: Academic sessions (e.g. `2026-2027`) belong to a specific department (`{ departmentId, label }` unique index), allowing each department to manage its own sessions and `isCurrent` term independently.
+* **Student Intake (1st Semester)**:
+  * **Manual Entry** & **All-or-Nothing Bulk Excel Upload** (supporting drag-and-drop `.xlsx`/`.xls` and a downloadable `.xlsx` template).
+  * Both manual creation and Excel bulk upload share the exact same 8-field validator (`Full Name`, `Email`, `Password`, `Roll Number`, `Enrollment Number`, `Admission Year`, optional `Phone Number`, optional `Guardian Name`) and automatically assign the selected Department, Academic Session, and **1st Semester**.
+  * **Strict All-or-Nothing Import**: Every row is validated for types, formats, in-file duplicates, and database duplicates before any write occurs. If any row fails, **0 records** are saved and a detailed summary (`totalRecords`, `importedCount`, `failedCount`, `duplicateCount`, and row-by-row errors) is returned.
+* **Single-Batch-Per-Session Rule**:
+  * Each Academic Session under a Department can have **only one active Batch** (`1–8` semester) at a time (`{ departmentId, academicSessionId }` unique index).
+  * To create a new semester batch in that session, the Admin deletes the existing batch first (which cleans up that batch's subjects/enrollments while keeping all students in the session).
+  * Creating a batch automatically updates `currentSemester` for all active students in that session and enrolls them in every subject added inline inside the Batch Setup modal. Faculty assignment is performed per batch subject.
+
+### 2. User Directory & Access Control
+* Department-wise filter dropdown alongside **Faculty & Staff**, **Students**, and **Administrators** tabs, semester filter, and active/inactive status filter.
+* Admin can **create Faculty/HOD accounts**, **toggle login access**, **edit any Student or Faculty/HOD details**, and **delete Student or Faculty/HOD accounts** (with automatic cleanup of linked records; Admin accounts are protected).
+
+### 3. Faculty Portal & 48-Hour Edit Windows
+* **Live Faculty Dashboard**: Syncs assigned courses, class sessions (`total` & `submitted`), and distinct enrolled students directly from MongoDB via `GET /api/v1/faculty/dashboard`.
+* **Schedule-Gated Class Attendance**:
+  * Faculty cannot mark attendance until a **Class Session** is scheduled for the course.
+  * Submitting attendance immediately **closes the class schedule** (`status: "completed"`, `isAttendanceSubmitted: true`, `attendanceSubmittedAt`) and opens a **48-hour edit window** (with live countdown in UI and strict backend `403` enforcement after 48h).
+* **Examinations & CBCS Marks**:
+  * Faculty can schedule assessments, upload marks, and lock examinations with a **48-hour grace period** for edits before permanent freeze.
+
+### 4. Student Portal & SGPA / Report Card Gating
+* **Automated Batch Enrollment**: Students are enrolled automatically by Admin batch setup (self-enrollment routes and registration windows have been removed).
+* **Subject-Wise Attendance Board**: Compact responsive **Grid** and **Table** patterns featuring analytical progress bars, 75% eligibility markers, and course filters.
+* **Strict SGPA & Report Card PDF Gating**: Un-evaluated subjects show as `PENDING` instead of defaulting to `0 / F`. Semester **SGPA** and **Download Report Card PDF** remain locked until every enrolled subject in that semester has received marks.
 
 ---
 
@@ -60,61 +91,50 @@ Client Request (Browser / Postman / Mobile)
 
 | Domain / Resource | ADMIN | HOD | FACULTY | STUDENT |
 |---|:---:|:---:|:---:|:---:|
-| **User & Account Creation** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
-| **Account Deactivation** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
-| **Department & Session CRUD** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
-| **Subject Management** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
-| **Faculty Assignment** | ✅ Full | ✅ Dept Only | ❌ Blocked | ❌ Blocked |
-| **Student Cohort Enrollment** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
-| **Class Session Scheduling** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Attendance Submission & Lock** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Attendance Audit Correction** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Examination Creation** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Marks Entry & Score Upload** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Institutional Analytics** | ✅ Full | ✅ Dept Only | ❌ Blocked | ❌ Blocked |
-| **Subject Grade Distribution** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
-| **Academic Risk Detection** | ✅ Full | ✅ Dept Only | ✅ View | ❌ Blocked |
-| **Personal Attendance & SGPA** | ✅ All | ✅ All | ✅ All | ✅ Own Only (IDOR Protected) |
-| **Download PDF Transcript** | ✅ All | ✅ All | ✅ All | ✅ Own Only (IDOR Protected) |
+| **Directory Read / Edit / Delete / Toggle** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
+| **Departments & Dept-Scoped Sessions** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
+| **Student Manual Intake & Excel Import** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
+| **Batch & Batch-Subject Management** | ✅ Full | ❌ Blocked | ❌ Blocked | ❌ Blocked |
+| **Faculty Assignment to Subjects** | ✅ Full | ✅ Dept Only | ❌ Blocked | ❌ Blocked |
+| **Faculty Live Dashboard** | ✅ View | ✅ Own | ✅ Own | ❌ Blocked |
+| **Class Schedule & Attendance Submit** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
+| **Closed Attendance Edit (48h Window)** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
+| **Exam Scheduling, Marks & Lock (48h)** | ✅ Full | ✅ Dept Only | ✅ Assigned Only | ❌ Blocked |
+| **Attendance, Grades/SGPA & PDF Transcript** | ✅ All | ✅ All | ✅ All | ✅ Own Only (IDOR Protected) |
 
 ---
 
-## 🗄️ Database Collections & Entity Relationships
+## 🗄️ Database Collections (13 Collections)
 
-The data layer uses 12 collections with compound unique indexes preventing duplicate entries:
-
-1. **`users`**: Centralized authentication identity (email, hashed password, role, `isActive`, `refreshToken`).
-2. **`students`**: Student academic profile (rollNumber, enrollmentNumber, department, currentSemester).
-3. **`faculties`**: Faculty profile (employeeId, department, designation, assigned subjects array).
-4. **`departments`**: Academic programs (name, unique code, HOD reference).
-5. **`academicsessions`**: Calendar years (label, startDate, endDate, single `isCurrent` constraint).
-6. **`subjects`**: Course catalog (name, unique code per dept, semester, credits, assignedFaculty).
-7. **`enrollments`**: Many-to-many junction (`studentId` + `subjectId` + `academicSessionId` unique index).
-8. **`classsessions`**: Scheduled lecture instances with topic, date, timings, and attendance lock status.
-9. **`attendances`**: Granular attendance records (`studentId` + `classSessionId` unique index) with audit tracking (`isCorrected`, `correctedBy`).
-10. **`examinations`**: Assessment events (name, examType, maximumMarks, passMarks, weightage).
-11. **`marks`**: Examination scores (`studentId` + `examinationId` unique index) with absentee tracking.
-12. **`notifications`**: In-app alerts with read/unread tracking and polymorphic entity references.
+1. **`users`**: Authentication credentials (`name`, `email`, `password`, `role`, `avatar`, `isActive`, `refreshToken`).
+2. **`students`**: Student profile (`userId`, `rollNumber`, `enrollmentNumber`, `departmentId`, `admissionSessionId`, `admissionYear`, `currentSemester`, `phone`, `guardianName`, `status`).
+3. **`faculties`**: Faculty profile (`userId`, `employeeId`, `departmentId`, `designation`, `subjects`, `phone`, `qualification`).
+4. **`departments`**: Academic departments (`name`, `code`, `description`, `hod`, `isActive`).
+5. **`academicsessions`**: Department-scoped academic years (`departmentId`, `label`, `startDate`, `endDate`, `isCurrent`, `isActive`; unique `{ departmentId, label }`).
+6. **`batches`**: Active semester cohort per session (`departmentId`, `academicSessionId`, `semester`, `subjects`, `isActive`; unique `{ departmentId, academicSessionId }`).
+7. **`subjects`**: Batch-scoped subjects (`name`, `code`, `departmentId`, `academicSessionId`, `batchId`, `semester`, `credits`, `subjectType`, `assignedFaculty`; unique `{ code, batchId }`).
+8. **`enrollments`**: Student-subject-session enrollments (`studentId`, `subjectId`, `academicSessionId`, `semester`, `status`).
+9. **`classsessions`**: Scheduled lectures (`subjectId`, `facultyId`, `academicSessionId`, `date`, `startTime`, `endTime`, `topic`, `room`, `status`, `isAttendanceSubmitted`, `attendanceSubmittedAt`, `lastAttendanceEditedAt`).
+10. **`attendances`**: Roll-call records (`studentId`, `classSessionId`, `subjectId`, `status`, `isCorrected`, `correctedBy`, `correctedAt`).
+11. **`examinations`**: Assessments (`name`, `examType`, `subjectId`, `academicSessionId`, `semester`, `maximumMarks`, `passMarks`, `weightage`, `isLocked`, `lockedAt`, `lockedBy`).
+12. **`marks`**: Examination scores (`studentId`, `examinationId`, `subjectId`, `obtainedMarks`, `isAbsent`, `remarks`, `enteredBy`, `lastModifiedBy`).
+13. **`notifications`**: In-app alerts (`recipientId`, `title`, `message`, `type`, `isRead`, `relatedEntity`).
 
 ---
 
 ## 🚀 Quick Start Guide
 
 ### 1. Prerequisites
-- **Node.js** v18.0.0 or higher
-- **MongoDB** running locally on port `27017` or a MongoDB Atlas URI
+* **Node.js** v18.0.0+
+* **MongoDB** running locally (`mongodb://localhost:27017/college_attendance_tracker`) or MongoDB Atlas
 
-### 2. Installation
+### 2. Backend Setup
 ```bash
-# Clone and navigate to backend directory
 cd backend
-
-# Install production and development dependencies
 npm install
 ```
 
-### 3. Environment Configuration
-Create a `.env` file in `backend/` (or copy from `.env.example`):
+Create `backend/.env`:
 ```env
 NODE_ENV=development
 PORT=5000
@@ -127,138 +147,78 @@ JWT_REFRESH_EXPIRES_IN=7d
 
 CORS_ORIGIN=http://localhost:3000
 RATE_LIMIT_WINDOW_MS=900000
-RATE_LIMIT_MAX_REQUESTS=100
+RATE_LIMIT_MAX_REQUESTS=10000
 ```
 
-### 4. Seed Development Administrator
+Database seeding scripts (run inside `backend/`):
 ```bash
-node src/scripts/seedAdmin.js
-```
-*Creates initial administrator (`admin@college.com` / `Admin@1234`).*
+# Option A: Start with a clean database containing ONLY the Admin account (admin@college.com / Admin@1234)
+npm run seed:reset
 
-### 5. Start the Server
+# Option B: Create default admin only if missing (non-destructive)
+npm run seed:admin
+
+# Option C: Populate sample demo departments, sessions, batches, faculty, and students
+npm run seed
+```
+
+Start backend dev server (Port `5000`):
 ```bash
-# Development mode with hot-reloading
 npm run dev
-
-# Production mode
-npm start
 ```
 
----
-
-## 🧪 Automated Testing
-
-The backend includes a comprehensive, zero-dependency automated End-to-End test suite covering all 10 modules:
-
+### 3. Frontend Setup
 ```bash
-npm test
+cd frontend
+npm install
+npm run dev       # Starts Vite dev server at http://localhost:3000
 ```
 
-### Verified Test Results:
-```
-==================================================================
-🏁 TEST SUITE COMPLETED: 54 PASSED | 0 FAILED
-==================================================================
-🎉 ALL TESTS PASSED SUCCESSFULLY! BACKEND API IS 100% PRODUCTION READY.
+Production frontend build check:
+```bash
+npm --prefix frontend run build
 ```
 
 ---
 
-## 📬 Postman Collection
+## 📖 API Endpoints Reference (`/api/v1`)
 
-An importable Postman collection containing all pre-configured endpoints, sample payloads, and environment variables is provided at:
-```
-backend/postman_collection.json
-```
+### Authentication (`/auth`)
+* `POST /check-email`, `POST /login`, `POST /refresh-token`, `POST /logout`
+* `GET /me`, `PATCH /profile`, `POST / PATCH /change-password`
+* `POST /forgot-password`, `PATCH /reset-password/:token`
 
-### Importing into Postman:
-1. Open Postman $\to$ Click **Import**.
-2. Select `backend/postman_collection.json`.
-3. Set the `baseUrl` variable to `http://localhost:5000/api/v1`.
-4. Run `2. Authentication > Login (Admin)` to automatically obtain your bearer token.
+### Administrator (`/admin`)
+* **Departments**: `GET /departments`, `POST /departments`
+* **Sessions**: `GET /sessions`, `POST /sessions`, `PATCH /sessions/:sessionId/toggle-active`, `PATCH /sessions/:sessionId/set-current`
+* **Students**: `GET /students`, `POST /students`, `PATCH /students/:studentId`, `GET /students/excel-template`, `POST /students/bulk-upload`
+* **Faculty**: `GET /faculty`, `POST /faculty`
+* **Directory Users**: `GET /users`, `GET /users/:userId`, `PATCH /users/:userId`, `DELETE /users/:userId`, `PATCH /users/:userId/toggle-status`
 
----
+### Faculty (`/faculty`)
+* `GET /dashboard` — Live synced courses, class sessions, and enrolled student counts
+* `GET /profile`, `PATCH /profile`, `GET /:facultyId`
 
-## 📖 API Endpoints Reference
+### Academic, Batches & Subjects (`/academic`)
+* `GET /batches`, `POST /batches`, `DELETE /batches/:batchId`
+* `POST /subjects`, `GET /subjects`, `GET /subjects/:subjectId`, `PATCH /subjects/:subjectId`, `POST /subjects/:subjectId/assign-faculty`
+* `GET /sessions`, `GET /my-assigned-subjects`
+* `POST /enrollments`, `POST /enrollments/batch`, `GET /enrollments/subject/:subjectId`, `GET /enrollments/my-subjects`, `GET /enrollments/student/:studentId`
 
-### 1. Authentication (`/api/v1/auth`)
-- `POST /login` — Authenticate user and issue JWT access token + HTTP-only cookies
-- `GET /me` — Retrieve profile of logged-in user
-- `POST /refresh-token` — Rotate refresh token and issue new access token
-- `POST /logout` — Invalidate session and revoke refresh token in database
-- `POST /forgot-password` — Generate secure SHA-256 password reset token
-- `PATCH /reset-password/:token` — Reset password using token
-- `PATCH /change-password` — Change password with current password verification
+### Attendance (`/attendance`)
+* `POST /sessions`, `GET /sessions`, `GET /sessions/:sessionId`
+* `POST /submit` — Submit attendance & close schedule
+* `PATCH /sessions/:sessionId/records` — Bulk edit closed-session attendance within **48 hours**
+* `PATCH /:attendanceId/correct` — Single-record audit correction within **48 hours**
+* `GET /subject/:subjectId/summary`, `GET /my-attendance`, `GET /my-summary`, `GET /my-recovery`, `GET /student/:studentId/summary`, `GET /student/:studentId/predictive-recovery`, `GET /student/:studentId`, `GET /shortage`
 
-### 2. Administrator Operations (`/api/v1/admin`)
-- `GET /departments` — List academic departments
-- `POST /departments` — Create new department
-- `GET /sessions` — List academic sessions
-- `POST /sessions` — Create academic session
-- `POST /students` — Atomically create student authentication account and academic profile
-- `GET /students` — Filter and paginate student records
-- `PATCH /students/:studentId` — Update student semester or status
-- `POST /faculty` — Atomically create faculty/HOD account and profile
-- `GET /faculty` — Filter and paginate faculty members
-- `GET /users` — Search users across roles with pagination
-- `PATCH /users/:userId/toggle-status` — Activate/deactivate user account
+### Marks & Examinations (`/marks`)
+* `POST /examinations`, `GET /examinations`, `GET /examinations/:examId`, `GET /examinations/:examId/results`, `PATCH /examinations/:examId/lock`
+* `POST /submit`, `PATCH /:marksId` (enforces 48-hour grace window after exam lock)
+* `GET /my-performance`, `GET /student/:studentId/performance`, `GET /report/my-report`, `GET /report/student/:studentId`
 
-### 3. Academic Management (`/api/v1/academic`)
-- `POST /subjects` — Create a course (theory/practical)
-- `GET /subjects` — List courses (filter by department and semester)
-- `POST /subjects/:subjectId/assign-faculty` — Assign faculty instructor with bidirectional sync
-- `POST /enrollments` — Enroll individual student in a course
-- `POST /enrollments/batch` — Bulk-enroll entire semester cohort via MongoDB `bulkWrite`
-- `GET /enrollments/subject/:subjectId` — Get student roster for attendance marking
-- `GET /enrollments/my-subjects` — Student queries active enrolled courses
-
-### 4. Attendance Management (`/api/v1/attendance`)
-- `POST /sessions` — Schedule class session with topic and room
-- `GET /sessions` — Filter sessions by date, subject, or faculty
-- `GET /sessions/:sessionId` — Get session details and attendance records
-- `POST /submit` — Submit and lock class attendance (`present`, `absent`, `late`)
-- `PATCH /:attendanceId/correct` — Audit correction of attendance with modifier tracking
-- `GET /subject/:subjectId/summary` — Dynamic MongoDB aggregation summary of subject attendance
-- `GET /my-attendance` — Student views personal live attendance breakdown
-- `GET /shortage` — Attendance shortage report with configurable threshold (e.g. 75%)
-
-### 5. Marks & Examinations (`/api/v1/marks`)
-- `POST /examinations` — Schedule assessment (Internal, Practical, Assignment, Semester Final)
-- `GET /examinations` — Filter examinations by subject, session, or exam type
-- `POST /submit` — Upload student marks with ceiling validation ($\le \text{maximumMarks}$)
-- `PATCH /:marksId` — Audit update of marks record
-- `GET /examinations/:examId/results` — Class examination result sheet & performance stats
-- `GET /report/my-report` — Student views semester report card with credit-weighted SGPA
-- `GET /report/student/:studentId` — View student report card (IDOR protected)
-
-### 6. Analytics & Academic Risk Detection (`/api/v1/analytics`)
-- `GET /department/:departmentId` — Department dashboard (attendance %, pass rate %, class counts)
-- `GET /subject/:subjectId` — Subject performance metrics & grade histogram ($O \to F$)
-- `GET /cohort` — Cohort attendance-academic correlation classification
-- `GET /risk-detection` — Multi-factor rule-based Academic Risk Detection Engine
-
-### 7. In-App Notifications (`/api/v1/notifications`)
-- `GET /` — Fetch notifications with unread counter and pagination
-- `PATCH /:notificationId/read` — Mark notification as read
-- `PATCH /read-all` — Mark all notifications as read
-- `DELETE /:notificationId` — Delete notification
-
-### 8. Document Exports (`/api/v1/reports`)
-- `GET /pdf/my-report-card` — Official Student Semester Grade Sheet (PDF)
-- `GET /pdf/student/:studentId` — Student Grade Sheet PDF (IDOR protected)
-- `GET /pdf/subject/:subjectId/attendance` — Course Attendance Eligibility Roster (PDF)
-- `GET /excel/subject/:subjectId/attendance` — Formatted Course Attendance Sheet (`.xlsx`)
-- `GET /excel/examination/:examId/results` — Styled Examination Results Sheet (`.xlsx`)
-
----
-
-## 🔒 Security Best Practices Implemented
-
-- **Single Auth Table + Role Profiles**: Clean separation of sensitive credentials from public profiles.
-- **`select: false` on Secrets**: Passwords and refresh token hashes excluded from queries by default.
-- **SHA-256 Refresh Token Hashing**: Stolen database dumps cannot be used to forge session tokens.
-- **Token Rotation**: Every refresh generates a new refresh token, invalidating old tokens.
-- **IDOR Mitigation**: All student endpoints verify token ownership before releasing transcripts or personal records.
-- **Anti-Enumeration Responses**: Identical error messages returned for missing emails vs invalid passwords.
-- **Dynamic Aggregation Calculations**: Attendance percentages and SGPAs are never stored as stale numbers.
+### Analytics, Notifications & Exports (`/analytics`, `/notifications`, `/reports`)
+* `GET /analytics/department/:departmentId`, `GET /analytics/subject/:subjectId`, `GET /analytics/cohort`, `GET /analytics/risk-detection`
+* `GET /notifications`, `PATCH /notifications/:notificationId/read`, `PATCH /notifications/read-all`, `DELETE /notifications/:notificationId`
+* `GET /reports/pdf/my-report-card`, `GET /reports/pdf/student/:studentId`, `GET /reports/pdf/subject/:subjectId/attendance`, `GET /reports/excel/subject/:subjectId/attendance`, `GET /reports/excel/examination/:examId/results`
+* `GET /health` — Server & MongoDB health check
