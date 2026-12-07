@@ -1,136 +1,241 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Institutional Obsidian Dark Palette */
-  --color-canvas: #080B11;
-  --color-surface-base: #0D121D;
-  --color-surface-elevated: #131A29;
-  --color-surface-card: #0F1624;
-  --color-surface-glass: rgba(15, 22, 36, 0.75);
+  /* Dynamic Surface & Text Tokens (Light defaults, overridden under [data-theme="dark"]) */
+  --color-canvas: var(--erp-canvas);
+  --color-surface-base: var(--erp-surface-base);
+  --color-surface-elevated: var(--erp-surface-elevated);
+  --color-surface-card: var(--erp-surface-card);
+  --color-surface-glass: var(--erp-surface-glass);
 
-  /* Hairline and Border Utilities */
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
-  --color-border-medium: rgba(255, 255, 255, 0.12);
-  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-border-subtle: var(--erp-border-subtle);
+  --color-border-medium: var(--erp-border-medium);
+  --color-border-strong: var(--erp-border-strong);
 
-  /* Primary Brand Accent (Precision Teal / Emerald) */
-  --color-brand-primary: #14B8A6;
+  --color-brand-primary: #0F766E;
   --color-brand-hover: #0D9488;
-  --color-brand-light: #2DD4BF;
-  --color-brand-glow: rgba(20, 184, 166, 0.2);
+  --color-brand-light: #14B8A6;
+  --color-brand-glow: rgba(15, 118, 110, 0.18);
 
-  /* Secondary Accent (Iris Indigo) */
-  --color-accent-indigo: #6366F1;
-  --color-accent-indigo-hover: #4F46E5;
-  --color-accent-indigo-light: #818CF8;
-  --color-accent-indigo-glow: rgba(99, 102, 241, 0.2);
+  --color-accent-indigo: #4F46E5;
+  --color-accent-indigo-hover: #4338CA;
+  --color-accent-indigo-light: #6366F1;
+  --color-accent-indigo-glow: rgba(79, 70, 229, 0.18);
 
-  /* Status Accents */
   --color-status-success: #10B981;
   --color-status-warning: #F59E0B;
   --color-status-danger: #EF4444;
   --color-status-info: #0EA5E9;
 
-  /* Backward Compatibility Tokens with Enhanced Values */
-  --color-downy: #2DD4BF;
-  --color-downy-hover: #14B8A6;
-  --color-downy-light: #5EEAD4;
-  --color-downy-glow: rgba(45, 212, 191, 0.15);
+  --color-downy: var(--erp-downy);
+  --color-downy-hover: var(--erp-downy-hover);
+  --color-downy-light: var(--erp-downy-light);
+  --color-downy-glow: var(--erp-downy-glow);
 
-  --color-melrose: #818CF8;
-  --color-melrose-light: #A5B4FC;
-  --color-melrose-glow: rgba(129, 140, 248, 0.15);
+  --color-melrose: var(--erp-melrose);
+  --color-melrose-light: var(--erp-melrose-light);
+  --color-melrose-glow: var(--erp-melrose-glow);
 
-  --color-jonquil: #FACC15;
-  --color-jonquil-light: #FDE047;
-  --color-jonquil-glow: rgba(250, 204, 21, 0.15);
+  --color-jonquil: var(--erp-jonquil);
+  --color-jonquil-light: var(--erp-jonquil-light);
+  --color-jonquil-glow: var(--erp-jonquil-glow);
 
-  --color-alice: #F8FAFC;
-  --color-alice-muted: #94A3B8;
-  --color-alice-dim: #64748B;
+  --color-alice: var(--erp-alice);
+  --color-alice-muted: var(--erp-alice-muted);
+  --color-alice-dim: var(--erp-alice-dim);
 
-  --color-charcoal: #080B11;
-  --color-charcoal-card: #0F1624;
-  --color-charcoal-elevated: #151E2E;
-  --color-charcoal-surface: #1E293B;
-  --color-charcoal-border: rgba(255, 255, 255, 0.07);
-  --color-charcoal-border-light: rgba(255, 255, 255, 0.12);
+  --color-charcoal: var(--erp-charcoal);
+  --color-charcoal-card: var(--erp-charcoal-card);
+  --color-charcoal-elevated: var(--erp-charcoal-elevated);
+  --color-charcoal-surface: var(--erp-charcoal-surface);
+  --color-charcoal-border: var(--erp-charcoal-border);
+  --color-charcoal-border-light: var(--erp-charcoal-border-light);
 }
 
-:root {
+:root,
+[data-theme="light"] {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+
+  --erp-canvas: #F4F7FB;
+  --erp-surface-base: #FFFFFF;
+  --erp-surface-elevated: #F1F5F9;
+  --erp-surface-card: #FFFFFF;
+  --erp-surface-glass: rgba(255, 255, 255, 0.85);
+
+  --erp-border-subtle: rgba(15, 23, 42, 0.08);
+  --erp-border-medium: rgba(15, 23, 42, 0.14);
+  --erp-border-strong: rgba(15, 23, 42, 0.22);
+
+  --erp-downy: #0F766E;
+  --erp-downy-hover: #0D9488;
+  --erp-downy-light: #14B8A6;
+  --erp-downy-glow: rgba(15, 118, 110, 0.15);
+
+  --erp-melrose: #4F46E5;
+  --erp-melrose-light: #6366F1;
+  --erp-melrose-glow: rgba(79, 70, 229, 0.15);
+
+  --erp-jonquil: #D97706;
+  --erp-jonquil-light: #F59E0B;
+  --erp-jonquil-glow: rgba(217, 119, 6, 0.15);
+
+  --erp-alice: #0F172A;
+  --erp-alice-muted: #475569;
+  --erp-alice-dim: #64748B;
+
+  --erp-charcoal: #F4F7FB;
+  --erp-charcoal-card: #FFFFFF;
+  --erp-charcoal-elevated: #F1F5F9;
+  --erp-charcoal-surface: #E2E8F0;
+  --erp-charcoal-border: rgba(15, 23, 42, 0.10);
+  --erp-charcoal-border-light: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="dark"] {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
+
+  --erp-canvas: #080B11;
+  --erp-surface-base: #0D121D;
+  --erp-surface-elevated: #131A29;
+  --erp-surface-card: #0F1624;
+  --erp-surface-glass: rgba(15, 22, 36, 0.75);
+
+  --erp-border-subtle: rgba(255, 255, 255, 0.06);
+  --erp-border-medium: rgba(255, 255, 255, 0.12);
+  --erp-border-strong: rgba(255, 255, 255, 0.18);
+
+  --erp-downy: #2DD4BF;
+  --erp-downy-hover: #14B8A6;
+  --erp-downy-light: #5EEAD4;
+  --erp-downy-glow: rgba(45, 212, 191, 0.15);
+
+  --erp-melrose: #818CF8;
+  --erp-melrose-light: #A5B4FC;
+  --erp-melrose-glow: rgba(129, 140, 248, 0.15);
+
+  --erp-jonquil: #FACC15;
+  --erp-jonquil-light: #FDE047;
+  --erp-jonquil-glow: rgba(250, 204, 21, 0.15);
+
+  --erp-alice: #F8FAFC;
+  --erp-alice-muted: #94A3B8;
+  --erp-alice-dim: #64748B;
+
+  --erp-charcoal: #080B11;
+  --erp-charcoal-card: #0F1624;
+  --erp-charcoal-elevated: #151E2E;
+  --erp-charcoal-surface: #1E293B;
+  --erp-charcoal-border: rgba(255, 255, 255, 0.07);
+  --erp-charcoal-border-light: rgba(255, 255, 255, 0.12);
 }
 
 body {
   margin: 0;
-  background-color: #080B11;
-  color: #F8FAFC;
+  background-color: var(--erp-canvas);
+  color: var(--erp-alice);
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
-  background-image: 
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(20, 184, 166, 0.06), transparent 60%),
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(13, 148, 136, 0.07), transparent 60%),
+    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
   background-position: top center, -1px -1px, -1px -1px;
 }
 
+[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(20, 184, 166, 0.06), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+}
+
 /* Custom architectural utilities */
 .bg-grid-subtle {
-  background-image: 
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-image:
+    linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
   background-size: 28px 28px;
   background-position: -1px -1px;
 }
 
+[data-theme="dark"] .bg-grid-subtle {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
 .glass-panel {
-  background: rgba(15, 22, 36, 0.72);
+  background: var(--erp-surface-glass);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--erp-border-subtle);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .glass-panel {
   box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
 }
 
 .glass-card {
-  background: rgba(17, 24, 39, 0.65);
+  background: var(--erp-surface-card);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--erp-border-subtle);
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="dark"] .glass-card {
+  background: rgba(17, 24, 39, 0.65);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
 }
 
 .bevel-border {
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--erp-border-medium);
 }
 
-/* Custom scrollbars matching obsidian & brand teal */
+/* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080B11;
+  background: var(--erp-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1A2436;
+  background: #CBD5E1;
   border-radius: 9999px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #1A2436;
   border: 1px solid rgba(255, 255, 255, 0.04);
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #0D9488;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
   background: #2DD4BF;
 }
 
 /* Selection highlight */
 ::selection {
+  background: rgba(13, 148, 136, 0.2);
+  color: #0F766E;
+}
+
+[data-theme="dark"] ::selection {
   background: rgba(45, 212, 191, 0.25);
   color: #5EEAD4;
 }

@@ -425,15 +425,15 @@ export const MarksEntryPage = () => {
           </div>
           <div className="flex items-center gap-2">
             {isPermanentlyLocked ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 font-bold text-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 font-bold text-xs">
                 <Lock className="w-3.5 h-3.5" /> Permanently Locked
               </span>
             ) : isLocked ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-bold text-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-bold text-xs">
                 <Clock className="w-3.5 h-3.5" /> Locked ({remainingHours}h edit grace)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold text-xs">
                 <Unlock className="w-3.5 h-3.5" /> Open / Editable
               </span>
             )}
@@ -445,9 +445,9 @@ export const MarksEntryPage = () => {
       {/* 2-Day Grace Period Active Banner */}
       {isLocked && !isPermanentlyLocked && (
         <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start sm:items-center gap-3">
-          <Clock className="w-5 h-5 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
-          <div className="text-xs text-amber-200 flex-1">
-            <span className="font-bold uppercase tracking-wider text-amber-300">Marks Locked — 2-Day Grace Window Active: </span>
+          <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="text-xs text-amber-800 dark:text-amber-200 flex-1">
+            <span className="font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Marks Locked — 2-Day Grace Window Active: </span>
             <span>You can still edit and update student scores for the next <strong>{remainingHours} hour(s)</strong>. Once this 48-hour grace window expires, marks will freeze permanently.</span>
           </div>
         </div>
@@ -456,9 +456,9 @@ export const MarksEntryPage = () => {
       {/* Permanently Locked Banner */}
       {isPermanentlyLocked && (
         <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-start sm:items-center gap-3">
-          <Lock className="w-5 h-5 text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
-          <div className="text-xs text-rose-200 flex-1">
-            <span className="font-bold uppercase tracking-wider text-rose-300">Examination Marks Permanently Locked: </span>
+          <Lock className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="text-xs text-rose-800 dark:text-rose-200 flex-1">
+            <span className="font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">Examination Marks Permanently Locked: </span>
             <span>The 2-day edit window for this assessment has expired. Scores cannot be modified. Contact administration for official corrections.</span>
           </div>
         </div>
@@ -480,7 +480,7 @@ export const MarksEntryPage = () => {
                 type="button"
                 onClick={handleLockMarks}
                 disabled={locking || submitting || students.length === 0}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer disabled:opacity-40"
                 title="Lock marks to begin the 2-day edit window"
               >
                 <Lock className="w-4 h-4" />
@@ -493,9 +493,9 @@ export const MarksEntryPage = () => {
               disabled={submitting || isPermanentlyLocked || students.length === 0}
               className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-40 ${
                 isPermanentlyLocked
-                  ? "bg-slate-700 text-slate-400 cursor-not-allowed"
+                  ? "bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400 cursor-not-allowed"
                   : isLocked
-                  ? "bg-amber-400 hover:bg-amber-300 text-charcoal shadow-amber-400/20"
+                  ? "bg-amber-500 hover:bg-amber-600 dark:bg-amber-400 dark:hover:bg-amber-300 text-white dark:text-charcoal shadow-amber-400/20"
                   : "bg-downy text-charcoal hover:bg-downy-hover shadow-downy/20"
               }`}
             >

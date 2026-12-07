@@ -131,10 +131,10 @@ export const StudentAttendance = () => {
         {/* Section Header with Search, Filter Chips & View Mode Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-white tracking-tight">
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
               Subject Attendance Analytics
             </h2>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
               ({filteredSubjects.length} of {subjectList.length})
             </span>
           </div>
@@ -148,19 +148,19 @@ export const StudentAttendance = () => {
                 placeholder="Search subject..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-[#0F1624] border border-white/[0.08] text-xs text-white placeholder-slate-500 focus:border-teal-400 outline-none w-44 sm:w-52 transition-colors"
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#0F1624] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-600 dark:focus:border-teal-400 outline-none w-44 sm:w-52 transition-colors"
               />
             </div>
 
             {/* Filter Pills */}
-            <div className="inline-flex rounded-xl bg-[#080C14] border border-white/[0.08] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setFilterStatus("all")}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   filterStatus === "all"
-                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-teal-600 dark:bg-teal-500 text-white dark:text-[#080B11] font-bold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 All
@@ -170,8 +170,8 @@ export const StudentAttendance = () => {
                 onClick={() => setFilterStatus("eligible")}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   filterStatus === "eligible"
-                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-teal-600 dark:bg-teal-500 text-white dark:text-[#080B11] font-bold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 Eligible ({eligibleCount})
@@ -181,8 +181,8 @@ export const StudentAttendance = () => {
                 onClick={() => setFilterStatus("shortage")}
                 className={`px-2.5 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   filterStatus === "shortage"
-                    ? "bg-amber-500 text-[#080B11] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-amber-600 dark:bg-amber-500 text-white dark:text-[#080B11] font-bold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 Shortage ({shortageCount})
@@ -190,14 +190,14 @@ export const StudentAttendance = () => {
             </div>
 
             {/* View Mode Toggle: Grid Pattern vs Table Pattern */}
-            <div className="inline-flex rounded-xl bg-[#080C14] border border-white/[0.08] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   viewMode === "grid"
-                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-teal-600 dark:bg-teal-500 text-white dark:text-[#080B11] font-bold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
@@ -208,8 +208,8 @@ export const StudentAttendance = () => {
                 onClick={() => setViewMode("table")}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                   viewMode === "table"
-                    ? "bg-teal-500 text-[#080B11] font-bold shadow-sm"
-                    : "text-slate-400 hover:text-white"
+                    ? "bg-teal-600 dark:bg-teal-500 text-white dark:text-[#080B11] font-bold shadow-sm"
+                    : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 <TableIcon className="w-3.5 h-3.5" />
@@ -239,43 +239,43 @@ export const StudentAttendance = () => {
                 // Palette strictly adhering to institutional site theme
                 const barGradient =
                   total === 0
-                    ? "bg-slate-700"
+                    ? "bg-slate-300 dark:bg-slate-700"
                     : isEligible
-                    ? "bg-gradient-to-r from-teal-500 via-teal-400 to-teal-300 shadow-[0_0_12px_rgba(45,212,191,0.35)]"
+                    ? "bg-gradient-to-r from-teal-600 via-teal-500 to-teal-400 dark:from-teal-500 dark:via-teal-400 dark:to-teal-300 shadow-[0_0_12px_rgba(45,212,191,0.35)]"
                     : isCritical
                     ? "bg-gradient-to-r from-rose-600 via-rose-500 to-rose-400 shadow-[0_0_12px_rgba(244,63,94,0.35)]"
                     : "bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300 shadow-[0_0_12px_rgba(250,204,21,0.35)]";
 
                 const pillStyles =
                   total === 0
-                    ? "bg-slate-800 text-slate-400 border-white/[0.08]"
+                    ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/[0.08]"
                     : isEligible
-                    ? "bg-teal-500/10 text-teal-300 border-teal-500/25 shadow-[0_0_14px_rgba(45,212,191,0.12)]"
+                    ? "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25 shadow-[0_0_14px_rgba(45,212,191,0.12)]"
                     : isCritical
-                    ? "bg-rose-500/10 text-rose-300 border-rose-500/25 shadow-[0_0_14px_rgba(244,63,94,0.12)]"
-                    : "bg-amber-500/10 text-amber-300 border-amber-500/25 shadow-[0_0_14px_rgba(250,204,21,0.12)]";
+                    ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25 shadow-[0_0_14px_rgba(244,63,94,0.12)]"
+                    : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25 shadow-[0_0_14px_rgba(250,204,21,0.12)]";
 
                 const fillWidth = total === 0 ? 0 : Math.min(100, Math.max(0, pct));
 
                 return (
                   <div
                     key={s.subjectId || idx}
-                    className="relative overflow-hidden rounded-2xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-4 sm:p-5 shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-500/35 transition-all duration-300 flex flex-col justify-between gap-3.5"
+                    className="relative overflow-hidden rounded-2xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-500/40 dark:hover:border-teal-500/35 transition-all duration-300 flex flex-col justify-between gap-3.5"
                   >
                     {/* Top line: Subject Title, Code & Semester */}
                     <div className="space-y-1">
                       <div className="flex items-start justify-between gap-2">
                         <h3
-                          className="text-sm sm:text-base font-bold text-white tracking-tight line-clamp-1"
+                          className="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight line-clamp-1"
                           title={s.subjectName || "Subject"}
                         >
                           {s.subjectName || "Subject"}
                         </h3>
-                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#080C14] text-teal-400 border border-white/[0.08] shrink-0">
+                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#080C14] text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-white/[0.08] shrink-0">
                           {s.subjectCode}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 font-medium">
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                         Semester {s.semester || 1} • {s.credits || 3} Credits
                       </div>
                     </div>
@@ -283,7 +283,7 @@ export const StudentAttendance = () => {
                     {/* Middle line: Analytical Progress Track & Percentage Badge */}
                     <div className="flex items-center gap-3">
                       {/* Track with 75% target threshold marker dot */}
-                      <div className="relative flex-1 h-2.5 rounded-full bg-[#131A29] border border-white/[0.05] overflow-visible">
+                      <div className="relative flex-1 h-2.5 rounded-full bg-slate-200 dark:bg-[#131A29] border border-slate-300/60 dark:border-white/[0.05] overflow-visible">
                         {/* Progress Fill */}
                         <div className="absolute inset-0 rounded-full overflow-hidden">
                           <div
@@ -294,7 +294,7 @@ export const StudentAttendance = () => {
 
                         {/* 75% Mandatory Minimum Threshold Indicator Dot */}
                         <div
-                          className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-2 h-2 rounded-full bg-slate-300/80 ring-2 ring-[#0D121D] shadow-sm z-10 pointer-events-none"
+                          className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-2 h-2 rounded-full bg-slate-700 dark:bg-slate-300/80 ring-2 ring-white dark:ring-[#0D121D] shadow-sm z-10 pointer-events-none"
                           title="75% Mandatory Minimum Attendance Threshold"
                         />
                       </div>
@@ -308,24 +308,24 @@ export const StudentAttendance = () => {
                     </div>
 
                     {/* Bottom line: Sessions Count & Eligibility Status */}
-                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-white/[0.04]">
-                      <div className="font-mono text-slate-400 text-[11px]">
-                        <strong className="text-slate-200 font-semibold">{attended}</strong> of{" "}
-                        <strong className="text-slate-200 font-semibold">{total}</strong> sessions
+                    <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-slate-200/80 dark:border-white/[0.04]">
+                      <div className="font-mono text-slate-500 dark:text-slate-400 text-[11px]">
+                        <strong className="text-slate-800 dark:text-slate-200 font-semibold">{attended}</strong> of{" "}
+                        <strong className="text-slate-800 dark:text-slate-200 font-semibold">{total}</strong> sessions
                       </div>
 
                       <div>
                         {total === 0 ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800 text-slate-400 border border-white/[0.08]">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-white/[0.08]">
                             No sessions
                           </span>
                         ) : isEligible ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/25">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/25">
                             <CheckCircle className="w-2.5 h-2.5" /> Eligible
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                            <AlertTriangle className="w-2.5 h-2.5 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                            <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
                             {s.classesNeededFor75 > 0
                               ? `Need +${s.classesNeededFor75}`
                               : "Shortage"}
@@ -337,7 +337,7 @@ export const StudentAttendance = () => {
                 );
               })
             ) : (
-              <div className="col-span-full p-8 rounded-2xl bg-[#0D121D]/60 border border-white/[0.07] text-center text-slate-400 text-sm">
+              <div className="col-span-full p-8 rounded-2xl bg-white/80 dark:bg-[#0D121D]/60 border border-slate-200 dark:border-white/[0.07] text-center text-slate-500 dark:text-slate-400 text-sm">
                 No course attendance records matched your filter.
               </div>
             )}
@@ -346,10 +346,10 @@ export const StudentAttendance = () => {
 
         {/* 2. Table Pattern (Compact Table with Inline Analytical Progress) */}
         {viewMode === "table" && (
-          <div className="rounded-2xl md:rounded-3xl bg-[#0D121D]/80 backdrop-blur-xl border border-white/[0.07] p-4 sm:p-5 shadow-xl space-y-3">
+          <div className="rounded-2xl md:rounded-3xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-xl space-y-3">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-alice">
-                <thead className="bg-[#131A29]/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/[0.08]">
+                <thead className="bg-slate-50 dark:bg-[#131A29]/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Course & Code</th>
                     <th className="py-3 px-3 font-semibold text-center">Sessions</th>
@@ -358,7 +358,7 @@ export const StudentAttendance = () => {
                     <th className="py-3 px-3 font-semibold text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.06] text-xs">
+                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
                   {filteredSubjects.length > 0 ? (
                     filteredSubjects.map((s, idx) => {
                       const total = s.total || 0;
@@ -375,46 +375,46 @@ export const StudentAttendance = () => {
 
                       const barGradient =
                         total === 0
-                          ? "bg-slate-700"
+                          ? "bg-slate-300 dark:bg-slate-700"
                           : isEligible
-                          ? "bg-gradient-to-r from-teal-500 via-teal-400 to-teal-300"
+                          ? "bg-gradient-to-r from-teal-600 via-teal-500 to-teal-400 dark:from-teal-500 dark:via-teal-400 dark:to-teal-300"
                           : isCritical
                           ? "bg-gradient-to-r from-rose-600 via-rose-500 to-rose-400"
                           : "bg-gradient-to-r from-amber-500 via-amber-400 to-amber-300";
 
                       const pillStyles =
                         total === 0
-                          ? "bg-slate-800 text-slate-400 border-white/[0.08]"
+                          ? "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-white/[0.08]"
                           : isEligible
-                          ? "bg-teal-500/10 text-teal-300 border-teal-500/25"
+                          ? "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/25"
                           : isCritical
-                          ? "bg-rose-500/10 text-rose-300 border-rose-500/25"
-                          : "bg-amber-500/10 text-amber-300 border-amber-500/25";
+                          ? "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25"
+                          : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25";
 
                       const fillWidth = total === 0 ? 0 : Math.min(100, Math.max(0, pct));
 
                       return (
                         <tr
                           key={s.subjectId || idx}
-                          className="hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-slate-50/90 dark:hover:bg-white/[0.02] transition-colors"
                         >
                           <td className="py-3 px-4">
-                            <div className="font-bold text-white line-clamp-1">{s.subjectName || "Subject"}</div>
-                            <div className="text-[11px] text-slate-400 font-mono mt-0.5">
-                              <span className="text-teal-400 font-semibold">{s.subjectCode}</span>
-                              <span className="mx-1 text-slate-600">•</span>
+                            <div className="font-bold text-slate-900 dark:text-white line-clamp-1">{s.subjectName || "Subject"}</div>
+                            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">
+                              <span className="text-teal-700 dark:text-teal-400 font-semibold">{s.subjectCode}</span>
+                              <span className="mx-1 text-slate-400 dark:text-slate-600">•</span>
                               <span>Sem {s.semester || 1} ({s.credits || 3} Cr)</span>
                             </div>
                           </td>
-                          <td className="py-3 px-3 text-center font-mono font-medium text-slate-200">
+                          <td className="py-3 px-3 text-center font-mono font-medium text-slate-700 dark:text-slate-200">
                             {attended} / {total}
                           </td>
-                          <td className="py-3 px-3 text-center font-mono text-rose-400 font-medium">
+                          <td className="py-3 px-3 text-center font-mono text-rose-600 dark:text-rose-400 font-medium">
                             {missed}
                           </td>
                           <td className="py-3 px-4">
                             <div className="flex items-center gap-2.5">
-                              <div className="relative flex-1 h-2 rounded-full bg-[#131A29] border border-white/[0.05] overflow-visible">
+                              <div className="relative flex-1 h-2 rounded-full bg-slate-200 dark:bg-[#131A29] border border-slate-300/60 dark:border-white/[0.05] overflow-visible">
                                 <div className="absolute inset-0 rounded-full overflow-hidden">
                                   <div
                                     className={`h-full rounded-full ${barGradient}`}
@@ -422,7 +422,7 @@ export const StudentAttendance = () => {
                                   />
                                 </div>
                                 <div
-                                  className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-300/80 ring-1 ring-[#0D121D]"
+                                  className="absolute top-1/2 -translate-y-1/2 left-[75%] -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-700 dark:bg-slate-300/80 ring-1 ring-white dark:ring-[#0D121D]"
                                   title="75% Requirement"
                                 />
                               </div>
@@ -435,16 +435,16 @@ export const StudentAttendance = () => {
                           </td>
                           <td className="py-3 px-3 text-center">
                             {total === 0 ? (
-                              <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-400">
+                              <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                                 None
                               </span>
                             ) : isEligible ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/25">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/25">
                                 <CheckCircle className="w-2.5 h-2.5" /> Eligible
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">
-                                <AlertTriangle className="w-2.5 h-2.5 text-amber-400" /> Shortage
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+                                <AlertTriangle className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" /> Shortage
                               </span>
                             )}
                           </td>
@@ -453,7 +453,7 @@ export const StudentAttendance = () => {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-slate-400 text-xs">
+                      <td colSpan={5} className="py-8 text-center text-slate-500 dark:text-slate-400 text-xs">
                         No attendance records found for this semester.
                       </td>
                     </tr>

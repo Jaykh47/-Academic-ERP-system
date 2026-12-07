@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
+import { useTheme } from "../../context/ThemeContext";
 import { authApi } from "../../api/authApi";
 import {
   Lock,
@@ -18,11 +19,14 @@ import {
   BookOpen,
   CalendarCheck,
   Award,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 export const LoginPage = () => {
   const { login } = useAuth();
   const { success, error } = useToast();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -205,66 +209,87 @@ export const LoginPage = () => {
   const isEmailValid = emailTouched && !emailError && emailRegex.test(email.trim());
 
   return (
-    <div className="min-h-screen bg-[#080B11] text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans">
+    <div className="min-h-screen bg-[#F4F7FB] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans transition-colors duration-200">
       <div className="absolute inset-0 bg-grid-subtle opacity-60 pointer-events-none" />
+
+      {/* Theme Toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        className="fixed top-4 right-4 z-20 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/90 dark:bg-[#0D121D]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.1] text-slate-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/40 shadow-sm text-xs font-medium cursor-pointer transition-colors"
+      >
+        {isDark ? (
+          <>
+            <Sun className="w-4 h-4 text-amber-400" />
+            <span className="hidden sm:inline">Light</span>
+          </>
+        ) : (
+          <>
+            <Moon className="w-4 h-4 text-indigo-600" />
+            <span className="hidden sm:inline">Dark</span>
+          </>
+        )}
+      </button>
 
       {/* Main Split Layout */}
       <div className="w-full max-w-4xl relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Left Panel: College Information */}
         <div className="lg:col-span-6 space-y-6 hidden lg:block">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0D131F] border border-white/[0.08] text-xs font-mono">
-              <span className="w-2 h-2 rounded-full bg-teal-400" />
-              <span className="text-slate-300">COLLEGE PORTAL</span>
-              <span className="text-slate-600">•</span>
-              <span className="text-teal-400">2024–2025</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#0D131F] border border-slate-200 dark:border-white/[0.08] text-xs font-mono shadow-xs dark:shadow-none">
+              <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
+              <span className="text-slate-700 dark:text-slate-300">COLLEGE PORTAL</span>
+              <span className="text-slate-400 dark:text-slate-600">•</span>
+              <span className="text-teal-700 dark:text-teal-400">2024–2025</span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight text-white leading-tight">
-              Academia<span className="text-teal-400">Portal</span>
+            <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              Academia<span className="text-teal-600 dark:text-teal-400">Portal</span>
             </h1>
-            <p className="text-sm text-slate-400 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               Official academic portal for students, faculty members, and administrative staff.
             </p>
           </div>
 
           {/* Student & Faculty Feature Highlights */}
-          <div className="p-4 rounded-xl bg-[#0D121D]/80 border border-white/[0.07] space-y-3">
-            <p className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
+          <div className="p-4 rounded-xl bg-white/90 dark:bg-[#0D121D]/80 border border-slate-200/90 dark:border-white/[0.07] shadow-sm dark:shadow-none space-y-3">
+            <p className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
               ACADEMIC SERVICES
             </p>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-teal-400">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400">
                   <CalendarCheck className="w-3.5 h-3.5" />
-                  <span className="font-semibold text-white">Attendance</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">Attendance</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Daily subject attendance tracking</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Daily subject attendance tracking</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-indigo-400">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400">
                   <Award className="w-3.5 h-3.5" />
-                  <span className="font-semibold text-white">Examination</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">Examination</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Marks entry & SGPA report cards</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Marks entry & SGPA report cards</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-amber-400">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span className="font-semibold text-white">Courses</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">Courses</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Semester course registration</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Semester course registration</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-[#080C14] border border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-emerald-400">
+              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
                   <GraduationCap className="w-3.5 h-3.5" />
-                  <span className="font-semibold text-white">Grading</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">Grading</span>
                 </div>
-                <p className="text-[11px] text-slate-400">UGC 10-point standard scale</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">UGC 10-point standard scale</p>
               </div>
             </div>
           </div>
@@ -272,26 +297,26 @@ export const LoginPage = () => {
 
         {/* Right Panel: Sign In Card */}
         <div className="lg:col-span-6 w-full max-w-md mx-auto">
-          <div className="rounded-xl bg-[#0D121D]/90 backdrop-blur-2xl border border-white/[0.08] p-6 sm:p-8 shadow-[0_4px_30px_-2px_rgba(0,0,0,0.6)] space-y-5">
+          <div className="rounded-xl bg-white/95 dark:bg-[#0D121D]/90 backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.08] p-6 sm:p-8 shadow-xl shadow-slate-200/60 dark:shadow-[0_4px_30px_-2px_rgba(0,0,0,0.6)] space-y-5">
             {/* Header */}
-            <div className="pb-3 border-b border-white/[0.06] flex items-center justify-between">
+            <div className="pb-3 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white tracking-tight">
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Sign In
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Enter your email and password to access your account
                 </p>
               </div>
-              <div className="p-2 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-400">
+              <div className="p-2 rounded-lg bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-400">
                 <ShieldCheck className="w-5 h-5" />
               </div>
             </div>
 
             {/* Error alert */}
             {formError && (
-              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 flex items-start gap-2.5 text-rose-300 text-xs">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+              <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/25 flex items-start gap-2.5 text-rose-700 dark:text-rose-300 text-xs">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                 <span>{formError}</span>
               </div>
             )}
@@ -300,11 +325,11 @@ export const LoginPage = () => {
               {/* Email Field */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
+                  <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                     Email Address
                   </label>
                   {checkingEmail && (
-                    <span className="text-[11px] text-teal-400 flex items-center gap-1 font-mono">
+                    <span className="text-[11px] text-teal-700 dark:text-teal-400 flex items-center gap-1 font-mono">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       Checking email...
                     </span>
@@ -312,7 +337,7 @@ export const LoginPage = () => {
                 </div>
 
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
                     value={email}
@@ -323,27 +348,27 @@ export const LoginPage = () => {
                     autoCapitalize="none"
                     spellCheck="false"
                     disabled={loading}
-                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-[#080C14] border text-white text-xs outline-none transition-all placeholder:text-slate-600 font-mono ${
+                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 font-mono ${
                       emailError || (accountInfo && !accountInfo.exists)
                         ? "border-rose-500/60 focus:border-rose-500"
                         : accountInfo?.exists
-                        ? "border-teal-500/60 focus:border-teal-500"
+                        ? "border-teal-600/60 dark:border-teal-500/60 focus:border-teal-600 dark:focus:border-teal-500"
                         : isEmailValid
-                        ? "border-teal-500/40 focus:border-teal-500"
-                        : "border-white/[0.08] focus:border-teal-400/50"
+                        ? "border-teal-600/40 dark:border-teal-500/40 focus:border-teal-600 dark:focus:border-teal-500"
+                        : "border-slate-200 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
                     }`}
                   />
 
                   {/* Right Input Status Indicator */}
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
                     {checkingEmail ? (
-                      <Loader2 className="w-4 h-4 text-teal-400 animate-spin" />
+                      <Loader2 className="w-4 h-4 text-teal-600 dark:text-teal-400 animate-spin" />
                     ) : accountInfo?.exists ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" title="Account recognized" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" title="Account recognized" />
                     ) : accountInfo && !accountInfo.exists ? (
-                      <UserX className="w-4 h-4 text-rose-400" title="Account not found" />
+                      <UserX className="w-4 h-4 text-rose-600 dark:text-rose-400" title="Account not found" />
                     ) : isEmailValid && !emailError ? (
-                      <CheckCircle2 className="w-4 h-4 text-teal-400/50" />
+                      <CheckCircle2 className="w-4 h-4 text-teal-600/60 dark:text-teal-400/50" />
                     ) : null}
                   </div>
                 </div>
@@ -351,8 +376,8 @@ export const LoginPage = () => {
                 {/* Account info pill when verified */}
                 {accountInfo?.exists && (
                   <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs animate-in fade-in duration-150">
-                    <span className="text-emerald-300 font-medium">{accountInfo.name}</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase font-bold">
+                    <span className="text-emerald-700 dark:text-emerald-300 font-medium">{accountInfo.name}</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 uppercase font-bold">
                       {accountInfo.role}
                     </span>
                   </div>
@@ -360,7 +385,7 @@ export const LoginPage = () => {
 
                 {/* Email error message */}
                 {emailError && (
-                  <p className="text-[11px] text-rose-400 flex items-center gap-1 font-mono">
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 flex items-center gap-1 font-mono">
                     <AlertCircle className="w-3 h-3 shrink-0" />
                     {emailError}
                   </p>
@@ -370,13 +395,13 @@ export const LoginPage = () => {
               {/* Password Field */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase tracking-wider">
+                  <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                     Password
                   </label>
                 </div>
 
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type={showPassword ? "text" : "password"}
                     value={password}
@@ -384,23 +409,23 @@ export const LoginPage = () => {
                     placeholder="Enter account password"
                     autoComplete="current-password"
                     disabled={loading}
-                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-[#080C14] border text-white text-xs outline-none transition-all placeholder:text-slate-600 font-mono ${
+                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 font-mono ${
                       passwordError
                         ? "border-rose-500/60 focus:border-rose-500"
-                        : "border-white/[0.08] focus:border-teal-400/50"
+                        : "border-slate-200 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
                     }`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
 
                 {passwordError && (
-                  <p className="text-[11px] text-rose-400 flex items-center gap-1 font-mono">
+                  <p className="text-[11px] text-rose-600 dark:text-rose-400 flex items-center gap-1 font-mono">
                     <AlertCircle className="w-3 h-3 shrink-0" />
                     {passwordError}
                   </p>
@@ -411,7 +436,7 @@ export const LoginPage = () => {
               <button
                 type="submit"
                 disabled={loading || (accountInfo && !accountInfo.exists)}
-                className="w-full py-2.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs tracking-wider uppercase transition-all shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_16px_rgba(45,212,191,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 mt-2"
+                className="w-full py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-[#080B11] font-semibold text-xs tracking-wider uppercase transition-all shadow-sm dark:shadow-[0_1px_3px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.3)] hover:shadow-[0_0_16px_rgba(13,148,136,0.25)] dark:hover:shadow-[0_0_16px_rgba(45,212,191,0.35)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2 mt-2"
               >
                 {loading ? (
                   <>
@@ -428,7 +453,7 @@ export const LoginPage = () => {
             </form>
 
             {/* Institutional Seal */}
-            <div className="pt-3 border-t border-white/[0.06] text-center text-[10px] font-mono text-slate-500">
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.06] text-center text-[10px] font-mono text-slate-500">
               Official College Academic Portal
             </div>
           </div>

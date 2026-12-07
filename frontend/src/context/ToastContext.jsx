@@ -46,8 +46,8 @@ export const ToastProvider = ({ children }) => {
             borderStyle = "border-downy/40 shadow-lg shadow-downy/10";
             icon = <CheckCircle2 className="w-5 h-5 text-downy shrink-0" />;
           } else if (toast.type === "error") {
-            borderStyle = "border-red-400/40 shadow-lg shadow-red-500/10";
-            icon = <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />;
+            borderStyle = "border-rose-500/40 shadow-lg shadow-rose-500/10";
+            icon = <AlertCircle className="w-5 h-5 text-rose-600 dark:text-red-400 shrink-0" />;
           } else if (toast.type === "warning") {
             borderStyle = "border-jonquil/40 shadow-lg shadow-jonquil/10";
             icon = <AlertTriangle className="w-5 h-5 text-jonquil shrink-0" />;

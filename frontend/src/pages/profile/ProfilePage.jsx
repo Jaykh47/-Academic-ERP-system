@@ -283,7 +283,7 @@ export const ProfilePage = () => {
               <p className="text-xs text-alice-muted flex items-center justify-center md:justify-start gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-downy" />
                 <span>{user?.email}</span>
-                <span className="text-[10px] text-emerald-400 font-semibold">• Active</span>
+                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">• Active</span>
               </p>
             </div>
 
@@ -302,7 +302,7 @@ export const ProfilePage = () => {
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-charcoal-elevated border border-rose-500/40 text-rose-400 font-medium text-xs hover:bg-rose-500/10 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-charcoal-elevated border border-rose-500/40 text-rose-700 dark:text-rose-400 font-medium text-xs hover:bg-rose-500/10 transition-all cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove</span>
@@ -618,7 +618,7 @@ export const ProfilePage = () => {
                 <div className="p-3 rounded-2xl bg-charcoal-elevated/40 border border-charcoal-border/50 flex items-center justify-between">
                   <span className="text-alice-muted">Enrollment Status</span>
                   <Badge variant="success">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse" />
                     <span>{profile?.status?.toUpperCase() || "ACTIVE"}</span>
                   </Badge>
                 </div>

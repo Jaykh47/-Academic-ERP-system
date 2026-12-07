@@ -111,7 +111,7 @@ export const StudentPerformance = () => {
             </span>
           </button>
           {!isComplete && (
-            <span className="text-[10px] text-amber-400 font-medium">
+            <span className="text-[10px] text-amber-700 dark:text-amber-400 font-medium">
               Available when all {totalCourses} subjects are graded
             </span>
           )}
@@ -134,7 +134,7 @@ export const StudentPerformance = () => {
                   {sgpa} <span className="text-sm font-normal text-alice-dim">/ 10.0</span>
                 </>
               ) : (
-                <span className="text-amber-400 text-2xl font-bold">PENDING</span>
+                <span className="text-amber-700 dark:text-amber-400 text-2xl font-bold">PENDING</span>
               )}
             </h2>
             <p className="text-[11px] text-melrose font-medium mt-1">
@@ -168,7 +168,7 @@ export const StudentPerformance = () => {
             <p className="text-xs uppercase tracking-wider font-semibold text-alice-muted">
               Evaluation Status
             </p>
-            <h2 className={`text-2xl font-extrabold tracking-tight mt-0.5 ${isComplete ? "text-emerald-400" : "text-amber-400"}`}>
+            <h2 className={`text-2xl font-extrabold tracking-tight mt-0.5 ${isComplete ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>
               {isComplete ? "PUBLISHED" : "IN PROGRESS"}
             </h2>
             <p className="text-[11px] text-alice-dim mt-1">
@@ -180,10 +180,10 @@ export const StudentPerformance = () => {
 
       {/* In-progress Banner */}
       {!isComplete && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-3 text-xs text-amber-200">
-          <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center gap-3 text-xs text-amber-800 dark:text-amber-200">
+          <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
           <div>
-            <span className="font-bold uppercase tracking-wider text-amber-300">Semester Grading In Progress: </span>
+            <span className="font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Semester Grading In Progress: </span>
             SGPA calculation and official grade card download will activate once marks for all {totalCourses} enrolled subjects are evaluated by faculty.
           </div>
         </div>
@@ -250,7 +250,7 @@ export const StudentPerformance = () => {
                       </td>
                       <td className="py-3.5 px-4 text-center">
                         {isPending ? (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                             AWAITING
                           </span>
                         ) : (
@@ -310,7 +310,7 @@ export const StudentPerformance = () => {
             <div className="text-[10px] text-alice-dim">40 - 49%</div>
           </div>
           <div className="p-2 rounded-xl bg-charcoal-elevated border border-charcoal-border">
-            <div className="font-bold text-rose-400">F (0)</div>
+            <div className="font-bold text-rose-600 dark:text-rose-400">F (0)</div>
             <div className="text-[10px] text-alice-dim">&lt; 40%</div>
           </div>
         </div>

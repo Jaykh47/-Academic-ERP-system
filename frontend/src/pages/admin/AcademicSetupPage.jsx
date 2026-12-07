@@ -519,13 +519,13 @@ export const AcademicSetupPage = () => {
   return (
     <div className="space-y-6">
       {/* Breadcrumb Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.06]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-white/[0.06]">
         <div className="flex items-center flex-wrap gap-2 text-xs font-mono">
           <button
             type="button"
             onClick={handleBackToDepts}
             className={`cursor-pointer transition-colors ${
-              !selectedDept ? "text-teal-400 font-bold" : "text-slate-400 hover:text-white"
+              !selectedDept ? "text-teal-700 dark:text-teal-400 font-bold" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             }`}
           >
             Departments
@@ -533,12 +533,12 @@ export const AcademicSetupPage = () => {
 
           {selectedDept && (
             <>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600" />
               <button
                 type="button"
                 onClick={handleBackToSessions}
                 className={`cursor-pointer transition-colors ${
-                  !selectedSession ? "text-teal-400 font-bold" : "text-slate-400 hover:text-white"
+                  !selectedSession ? "text-teal-700 dark:text-teal-400 font-bold" : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
                 }`}
               >
                 {selectedDept.name} ({selectedDept.code})
@@ -548,8 +548,8 @@ export const AcademicSetupPage = () => {
 
           {selectedSession && (
             <>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-              <span className="text-teal-400 font-bold">Session {selectedSession.label}</span>
+              <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-slate-600" />
+              <span className="text-teal-700 dark:text-teal-400 font-bold">Session {selectedSession.label}</span>
             </>
           )}
         </div>
@@ -558,7 +558,7 @@ export const AcademicSetupPage = () => {
           <button
             type="button"
             onClick={selectedSession ? handleBackToSessions : handleBackToDepts}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#111726] border border-white/[0.08] hover:border-white/20 text-xs text-slate-300 hover:text-white cursor-pointer transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#111726] border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 text-xs text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white cursor-pointer transition-all"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{selectedSession ? "Back to Sessions" : "Back to Departments"}</span>
@@ -612,12 +612,12 @@ export const AcademicSetupPage = () => {
                     HOD: {dept.hod?.userId?.name || "Not Assigned"}
                   </p>
                 </div>
-                <div className="pt-2 border-t border-white/[0.05] flex items-center justify-between text-xs text-slate-400">
+                <div className="pt-2 border-t border-slate-200 dark:border-white/[0.05] flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-teal-400" />
+                    <Calendar className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                     Manage Sessions & Batches
                   </span>
-                  <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-teal-600 dark:group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </div>
             ))}
@@ -633,10 +633,10 @@ export const AcademicSetupPage = () => {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30 font-bold">
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 font-bold">
                   {selectedDept.code}
                 </span>
-                <span className="text-xs text-slate-400">Department Sessions</span>
+                <span className="text-xs text-slate-600 dark:text-slate-400">Department Sessions</span>
               </div>
               <h1 className="text-2xl font-extrabold text-alice tracking-tight">
                 {selectedDept.name}
@@ -656,9 +656,9 @@ export const AcademicSetupPage = () => {
 
           {sessions.length === 0 ? (
             <div className="rounded-2xl bg-charcoal-card border border-charcoal-border p-12 text-center space-y-3">
-              <Calendar className="w-10 h-10 text-slate-600 mx-auto" />
-              <h3 className="text-base font-bold text-white">No Academic Sessions Yet</h3>
-              <p className="text-xs text-slate-400 max-w-md mx-auto">
+              <Calendar className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">No Academic Sessions Yet</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                 Create the first academic session for {selectedDept.name} to start admitting Semester 1 students and setting up batches.
               </p>
             </div>
@@ -730,32 +730,32 @@ export const AcademicSetupPage = () => {
       {selectedDept && selectedSession && (
         <div className="space-y-6">
           {/* Session Overview Header */}
-          <div className="rounded-2xl bg-[#0D121D]/85 border border-white/[0.08] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="rounded-2xl bg-white/90 dark:bg-[#0D121D]/85 border border-slate-200 dark:border-white/[0.08] p-5 shadow-sm dark:shadow-none flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30 font-bold">
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 font-bold">
                   {selectedDept.code}
                 </span>
-                <span className="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 font-bold">
+                <span className="font-mono text-xs px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 font-bold">
                   {selectedSession.label}
                 </span>
                 {selectedSession.isCurrent && <Badge variant="downy">CURRENT TERM</Badge>}
               </div>
-              <h1 className="text-xl md:text-2xl font-extrabold text-white tracking-tight">
+              <h1 className="text-xl md:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
                 {selectedDept.name} — Session {selectedSession.label}
               </h1>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 Admit Semester 1 students manually or via Excel, configure semester batches (1–8), add batch subjects, and assign faculty.
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-mono shrink-0">
-              <div className="px-3.5 py-2 rounded-xl bg-[#080C14] border border-white/[0.06]">
+              <div className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
                 <div className="text-slate-500 text-[10px] uppercase">Session Students</div>
-                <div className="text-lg font-bold text-amber-300">{sessionStudents.length}</div>
+                <div className="text-lg font-bold text-amber-700 dark:text-amber-300">{sessionStudents.length}</div>
               </div>
-              <div className="px-3.5 py-2 rounded-xl bg-[#080C14] border border-white/[0.06]">
+              <div className="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
                 <div className="text-slate-500 text-[10px] uppercase">Batches</div>
-                <div className="text-lg font-bold text-teal-300">{sessionBatches.length}</div>
+                <div className="text-lg font-bold text-teal-700 dark:text-teal-300">{sessionBatches.length}</div>
               </div>
             </div>
           </div>
@@ -765,14 +765,14 @@ export const AcademicSetupPage = () => {
           ) : (
             <>
               {/* ── SECTION A: STUDENTS INTAKE & ROSTER ── */}
-              <div className="rounded-2xl bg-charcoal-card border border-charcoal-border p-5 space-y-4 shadow-xl">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-white/[0.06]">
+              <div className="rounded-2xl bg-charcoal-card border border-charcoal-border p-5 space-y-4 shadow-sm dark:shadow-xl">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/[0.06]">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4 text-amber-400" />
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      <GraduationCap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       Session Students ({sessionStudents.length})
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                       New students added here are automatically linked to {selectedDept.code}, Session {selectedSession.label}, and Semester 1.
                     </p>
                   </div>
@@ -782,18 +782,18 @@ export const AcademicSetupPage = () => {
                       type="button"
                       onClick={handleDownloadTemplate}
                       disabled={downloadingTemplate}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#080C14] border border-white/[0.1] hover:border-teal-400/50 text-slate-200 hover:text-teal-300 font-semibold text-xs cursor-pointer transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.1] hover:border-teal-600/40 dark:hover:border-teal-400/50 text-slate-700 hover:text-teal-700 dark:text-slate-200 dark:hover:text-teal-300 font-semibold text-xs cursor-pointer transition-all disabled:opacity-50"
                     >
-                      <Download className="w-3.5 h-3.5 text-teal-400" />
+                      <Download className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                       <span>{downloadingTemplate ? "Preparing..." : "Download Excel Template"}</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={handleOpenExcelModal}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/40 hover:bg-indigo-500/25 text-indigo-200 font-bold text-xs cursor-pointer transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/15 border border-indigo-500/40 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 font-bold text-xs cursor-pointer transition-all"
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-300" />
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-300" />
                       <span>Bulk Upload Excel</span>
                     </button>
 
@@ -811,27 +811,27 @@ export const AcademicSetupPage = () => {
                 {/* Search Box */}
                 {sessionStudents.length > 0 && (
                   <div className="relative w-full sm:w-80">
-                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={studentSearch}
                       onChange={(e) => setStudentSearch(e.target.value)}
                       placeholder="Search by name, roll no, enrollment no..."
-                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                 )}
 
                 {filteredSessionStudents.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-slate-400">
+                  <div className="py-10 text-center text-xs text-slate-600 dark:text-slate-400">
                     No students found in {selectedDept.code} ({selectedSession.label}). Use{" "}
-                    <span className="text-teal-300 font-semibold">Add Student</span> or{" "}
-                    <span className="text-indigo-300 font-semibold">Bulk Upload Excel</span> above.
+                    <span className="text-teal-700 dark:text-teal-300 font-semibold">Add Student</span> or{" "}
+                    <span className="text-indigo-700 dark:text-indigo-300 font-semibold">Bulk Upload Excel</span> above.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
-                    <table className="w-full text-left text-xs text-slate-200">
-                      <thead className="bg-[#080C14] text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-white/[0.06]">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/[0.06]">
+                    <table className="w-full text-left text-xs text-slate-700 dark:text-slate-200">
+                      <thead className="bg-slate-50 dark:bg-[#080C14] text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/[0.06]">
                         <tr>
                           <th className="py-2.5 px-4">Student Name & Email</th>
                           <th className="py-2.5 px-4">Roll Number</th>
@@ -841,19 +841,19 @@ export const AcademicSetupPage = () => {
                           <th className="py-2.5 px-4 text-center">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/[0.04]">
+                      <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
                         {filteredSessionStudents.map((stu) => (
-                          <tr key={stu._id} className="hover:bg-white/[0.02]">
+                          <tr key={stu._id} className="hover:bg-slate-50/90 dark:hover:bg-white/[0.02]">
                             <td className="py-2.5 px-4">
-                              <div className="font-semibold text-white">{stu.userId?.name || "Student"}</div>
-                              <div className="text-[11px] font-mono text-slate-400">{stu.userId?.email}</div>
+                              <div className="font-semibold text-slate-900 dark:text-white">{stu.userId?.name || "Student"}</div>
+                              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{stu.userId?.email}</div>
                             </td>
-                            <td className="py-2.5 px-4 font-mono font-bold text-teal-300">{stu.rollNumber}</td>
-                            <td className="py-2.5 px-4 font-mono text-slate-300">{stu.enrollmentNumber}</td>
-                            <td className="py-2.5 px-4 text-center font-mono font-semibold text-amber-300">
+                            <td className="py-2.5 px-4 font-mono font-bold text-teal-700 dark:text-teal-300">{stu.rollNumber}</td>
+                            <td className="py-2.5 px-4 font-mono text-slate-700 dark:text-slate-300">{stu.enrollmentNumber}</td>
+                            <td className="py-2.5 px-4 text-center font-mono font-semibold text-amber-700 dark:text-amber-300">
                               Sem {stu.currentSemester}
                             </td>
-                            <td className="py-2.5 px-4 text-slate-400">
+                            <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400">
                               <div>{stu.phone || "—"}</div>
                               {stu.guardianName && (
                                 <div className="text-[10px] text-slate-500">Guardian: {stu.guardianName}</div>
@@ -873,14 +873,14 @@ export const AcademicSetupPage = () => {
               </div>
 
               {/* ── SECTION B: BATCH SETUP & SUBJECTS ── */}
-              <div className="rounded-2xl bg-charcoal-card border border-charcoal-border p-5 space-y-5 shadow-xl">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-white/[0.06]">
+              <div className="rounded-2xl bg-charcoal-card border border-charcoal-border p-5 space-y-5 shadow-sm dark:shadow-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/[0.06]">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
+                    <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <Layers className="w-4 h-4 text-jonquil" />
                       Batch Setup & Curriculum ({sessionBatches.length}/1)
                     </h2>
-                    <p className="text-xs text-slate-400 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                       Only one active batch is allowed at a time in {selectedSession.label}. Delete the existing batch before creating a new semester batch.
                     </p>
                   </div>
@@ -901,7 +901,7 @@ export const AcademicSetupPage = () => {
                 </div>
 
                 {sessionBatches.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-slate-400">
+                  <div className="py-10 text-center text-xs text-slate-600 dark:text-slate-400">
                     No batch created for Session {selectedSession.label} yet. Click{" "}
                     <span className="text-jonquil font-semibold">Create Batch</span> to configure Semester 1 subjects.
                   </div>
@@ -910,14 +910,14 @@ export const AcademicSetupPage = () => {
                     {sessionBatches.map((batch) => (
                       <div
                         key={batch._id}
-                        className="rounded-xl bg-[#080C14] border border-white/[0.07] p-4 space-y-3"
+                        className="rounded-xl bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.07] p-4 space-y-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5">
                             <span className="px-2.5 py-1 rounded-lg bg-jonquil/15 border border-jonquil/30 text-jonquil font-mono font-bold text-xs">
                               SEMESTER {batch.semester} BATCH
                             </span>
-                            <span className="text-xs text-slate-400 font-mono">
+                            <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">
                               {batch.subjects?.length || 0} Subject(s) • {batch.sessionStudentCount || sessionStudents.length} Session Student(s)
                             </span>
                           </div>
@@ -935,7 +935,7 @@ export const AcademicSetupPage = () => {
                                 setBatchToDelete(batch);
                                 setModalType("confirmDeleteBatch");
                               }}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-rose-300 text-xs font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" /> Delete Batch
                             </button>
@@ -947,9 +947,9 @@ export const AcademicSetupPage = () => {
                             No subjects added to Semester {batch.semester} batch yet.
                           </div>
                         ) : (
-                          <div className="overflow-x-auto rounded-lg border border-white/[0.05]">
-                            <table className="w-full text-left text-xs text-slate-200">
-                              <thead className="bg-[#0D121D] text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-white/[0.05]">
+                          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-white/[0.05]">
+                            <table className="w-full text-left text-xs text-slate-700 dark:text-slate-200">
+                              <thead className="bg-slate-100 dark:bg-[#0D121D] text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/[0.05]">
                                 <tr>
                                   <th className="py-2 px-3">Code</th>
                                   <th className="py-2 px-3">Subject Name</th>
@@ -959,12 +959,12 @@ export const AcademicSetupPage = () => {
                                   <th className="py-2 px-3 text-right">Faculty Assignment</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-white/[0.04]">
+                              <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
                                 {batch.subjects.map((sub) => (
-                                  <tr key={sub._id} className="hover:bg-white/[0.02]">
+                                  <tr key={sub._id} className="hover:bg-slate-100/70 dark:hover:bg-white/[0.02]">
                                     <td className="py-2.5 px-3 font-mono font-bold text-downy">{sub.code}</td>
-                                    <td className="py-2.5 px-3 font-semibold text-white">{sub.name}</td>
-                                    <td className="py-2.5 px-3 text-center capitalize text-slate-400">
+                                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-white">{sub.name}</td>
+                                    <td className="py-2.5 px-3 text-center capitalize text-slate-600 dark:text-slate-400">
                                       {sub.subjectType || "theory"}
                                     </td>
                                     <td className="py-2.5 px-3 text-center">
@@ -972,7 +972,7 @@ export const AcademicSetupPage = () => {
                                     </td>
                                     <td className="py-2.5 px-3">
                                       {sub.assignedFaculty?.userId?.name ? (
-                                        <span className="text-white font-medium">
+                                        <span className="text-slate-900 dark:text-white font-medium">
                                           {sub.assignedFaculty.userId.name}
                                         </span>
                                       ) : (
@@ -1070,10 +1070,10 @@ export const AcademicSetupPage = () => {
         subtitle={selectedDept ? `Create session under ${selectedDept.name} (${selectedDept.code})` : ""}
       >
         <form onSubmit={handleCreateSession} className="space-y-4">
-          <div className="px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.07] text-xs text-slate-300 flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-teal-400" />
+          <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.07] text-xs text-slate-700 dark:text-slate-300 flex items-center gap-2">
+            <Building2 className="w-4 h-4 text-teal-600 dark:text-teal-400" />
             <span>
-              Department: <strong className="text-white">{selectedDept?.name}</strong> ({selectedDept?.code})
+              Department: <strong className="text-slate-900 dark:text-white">{selectedDept?.name}</strong> ({selectedDept?.code})
             </span>
           </div>
 
@@ -1161,16 +1161,16 @@ export const AcademicSetupPage = () => {
         subtitle="Uses identical validation & columns as the Bulk Excel Template"
       >
         <form onSubmit={handleCreateStudent} className="space-y-3.5">
-          <div className="px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.07] text-[11px] font-mono text-slate-300 flex flex-wrap items-center gap-2">
-            <span className="text-teal-300 font-bold">{selectedDept?.code}</span>
+          <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.07] text-[11px] font-mono text-slate-700 dark:text-slate-300 flex flex-wrap items-center gap-2">
+            <span className="text-teal-700 dark:text-teal-300 font-bold">{selectedDept?.code}</span>
             <span>•</span>
-            <span className="text-indigo-300 font-bold">{selectedSession?.label}</span>
+            <span className="text-indigo-700 dark:text-indigo-300 font-bold">{selectedSession?.label}</span>
             <span>•</span>
-            <span className="text-amber-300 font-bold">1st Semester</span>
+            <span className="text-amber-700 dark:text-amber-300 font-bold">1st Semester</span>
           </div>
 
           <div>
-            <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+            <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
               Full Name *
             </label>
             <input
@@ -1179,13 +1179,13 @@ export const AcademicSetupPage = () => {
               value={studentForm.name}
               onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })}
               placeholder="e.g. Aarav Sharma"
-              className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Email *
               </label>
               <input
@@ -1194,11 +1194,11 @@ export const AcademicSetupPage = () => {
                 value={studentForm.email}
                 onChange={(e) => setStudentForm({ ...studentForm, email: e.target.value })}
                 placeholder="aarav@student.college.com"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Password *
               </label>
               <input
@@ -1208,14 +1208,14 @@ export const AcademicSetupPage = () => {
                 value={studentForm.password}
                 onChange={(e) => setStudentForm({ ...studentForm, password: e.target.value })}
                 placeholder="Min 8 characters"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Roll Number *
               </label>
               <input
@@ -1224,11 +1224,11 @@ export const AcademicSetupPage = () => {
                 value={studentForm.rollNumber}
                 onChange={(e) => setStudentForm({ ...studentForm, rollNumber: e.target.value })}
                 placeholder="e.g. BCA-2026-001"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Enrollment Number *
               </label>
               <input
@@ -1237,14 +1237,14 @@ export const AcademicSetupPage = () => {
                 value={studentForm.enrollmentNumber}
                 onChange={(e) => setStudentForm({ ...studentForm, enrollmentNumber: e.target.value })}
                 placeholder="e.g. EN20260001"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Admission Year *
               </label>
               <input
@@ -1254,11 +1254,11 @@ export const AcademicSetupPage = () => {
                 required
                 value={studentForm.admissionYear}
                 onChange={(e) => setStudentForm({ ...studentForm, admissionYear: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Phone Number
               </label>
               <input
@@ -1266,11 +1266,11 @@ export const AcademicSetupPage = () => {
                 value={studentForm.phone}
                 onChange={(e) => setStudentForm({ ...studentForm, phone: e.target.value })}
                 placeholder="10-digit phone"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 Guardian Name
               </label>
               <input
@@ -1278,23 +1278,23 @@ export const AcademicSetupPage = () => {
                 value={studentForm.guardianName}
                 onChange={(e) => setStudentForm({ ...studentForm, guardianName: e.target.value })}
                 placeholder="Optional"
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-white/[0.06]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-white/[0.06]">
             <button
               type="button"
               onClick={() => setModalType(null)}
-              className="px-3.5 py-1.5 rounded-lg bg-white/[0.04] text-slate-400 hover:text-white text-xs font-medium cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-[#080B11] font-semibold text-xs cursor-pointer"
+              className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-[#080B11] font-semibold text-xs cursor-pointer"
             >
               {submitting ? "Saving..." : "Add Student"}
             </button>
@@ -1313,14 +1313,14 @@ export const AcademicSetupPage = () => {
         maxWidth="max-w-2xl"
       >
         <div className="space-y-4">
-          <div className="p-3 rounded-xl bg-[#080C14] border border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="text-xs text-slate-300 space-y-0.5">
+          <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="text-xs text-slate-700 dark:text-slate-300 space-y-0.5">
               <div>
-                Target: <strong className="text-teal-300">{selectedDept?.code}</strong> •{" "}
-                <strong className="text-indigo-300">{selectedSession?.label}</strong> •{" "}
-                <strong className="text-amber-300">Semester 1</strong>
+                Target: <strong className="text-teal-700 dark:text-teal-300">{selectedDept?.code}</strong> •{" "}
+                <strong className="text-indigo-700 dark:text-indigo-300">{selectedSession?.label}</strong> •{" "}
+                <strong className="text-amber-700 dark:text-amber-300">Semester 1</strong>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-600 dark:text-slate-400">
                 If any row fails validation or contains duplicates, zero records are imported.
               </div>
             </div>
@@ -1328,7 +1328,7 @@ export const AcademicSetupPage = () => {
               type="button"
               onClick={handleDownloadTemplate}
               disabled={downloadingTemplate}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/15 border border-teal-500/30 hover:bg-teal-500/25 text-teal-300 font-semibold text-xs cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/15 border border-teal-500/30 hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 font-semibold text-xs cursor-pointer shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download Template</span>
@@ -1366,19 +1366,19 @@ export const AcademicSetupPage = () => {
               }}
               className={`border-2 border-dashed rounded-xl p-6 text-center transition-all ${
                 isDraggingExcel
-                  ? "border-indigo-400 bg-indigo-500/15 shadow-[0_0_20px_rgba(129,140,248,0.2)]"
-                  : "border-white/[0.12] hover:border-indigo-400/60 bg-[#080C14]/60"
+                  ? "border-indigo-500 dark:border-indigo-400 bg-indigo-500/15 shadow-[0_0_20px_rgba(99,102,241,0.2)]"
+                  : "border-slate-300 dark:border-white/[0.12] hover:border-indigo-500 dark:hover:border-indigo-400/60 bg-slate-50/80 dark:bg-[#080C14]/60"
               }`}
             >
               <label className="block cursor-pointer">
-                <Upload className={`w-7 h-7 mx-auto mb-2 ${isDraggingExcel ? "text-indigo-300 scale-110" : "text-indigo-400"} transition-transform`} />
-                <div className="text-xs font-semibold text-white">
+                <Upload className={`w-7 h-7 mx-auto mb-2 ${isDraggingExcel ? "text-indigo-700 dark:text-indigo-300 scale-110" : "text-indigo-600 dark:text-indigo-400"} transition-transform`} />
+                <div className="text-xs font-semibold text-slate-900 dark:text-white">
                   {excelFile ? (
-                    <span className="text-teal-300">
+                    <span className="text-teal-700 dark:text-teal-300">
                       {excelFile.name} ({Math.max(1, Math.round(excelFile.size / 1024))} KB)
                     </span>
                   ) : isDraggingExcel ? (
-                    <span className="text-indigo-300">Drop your Excel file here...</span>
+                    <span className="text-indigo-700 dark:text-indigo-300">Drop your Excel file here...</span>
                   ) : (
                     "Drag & drop Excel file here, or click to browse (.xlsx or .xls)"
                   )}
@@ -1405,7 +1405,7 @@ export const AcademicSetupPage = () => {
                     setExcelFile(null);
                     setExcelSummary(null);
                   }}
-                  className="mt-2.5 text-[11px] font-mono text-rose-400 hover:text-rose-300 underline cursor-pointer"
+                  className="mt-2.5 text-[11px] font-mono text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 underline cursor-pointer"
                 >
                   Clear selected file
                 </button>
@@ -1423,7 +1423,7 @@ export const AcademicSetupPage = () => {
               <button
                 type="submit"
                 disabled={submitting || !excelFile}
-                className="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs uppercase cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white font-bold text-xs uppercase cursor-pointer disabled:opacity-50"
               >
                 {submitting ? "Validating & Importing..." : "Validate & Import Excel"}
               </button>
@@ -1432,63 +1432,63 @@ export const AcademicSetupPage = () => {
 
           {/* Import Summary Report */}
           {excelSummary && (
-            <div className="pt-3 border-t border-white/[0.08] space-y-3">
+            <div className="pt-3 border-t border-slate-200 dark:border-white/[0.08] space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
                 {excelSummary.imported ? (
                   <>
-                    <CheckCircle className="w-4 h-4 text-teal-400" />
-                    <span className="text-teal-300">Import Summary — Completed</span>
+                    <CheckCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                    <span className="text-teal-700 dark:text-teal-300">Import Summary — Completed</span>
                   </>
                 ) : (
                   <>
-                    <XCircle className="w-4 h-4 text-rose-400" />
-                    <span className="text-rose-300">Import Aborted — Fix Errors & Re-Upload</span>
+                    <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                    <span className="text-rose-700 dark:text-rose-300">Import Aborted — Fix Errors & Re-Upload</span>
                   </>
                 )}
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                <div className="p-2.5 rounded-lg bg-[#080C14] border border-white/[0.06]">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase">Total Found</div>
-                  <div className="text-base font-bold text-white">{excelSummary.totalRecords}</div>
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                  <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase">Total Found</div>
+                  <div className="text-base font-bold text-slate-900 dark:text-white">{excelSummary.totalRecords}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#080C14] border border-teal-500/20">
-                  <div className="text-[10px] font-mono text-teal-400 uppercase">Imported</div>
-                  <div className="text-base font-bold text-teal-300">{excelSummary.importedCount}</div>
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-teal-500/25 dark:border-teal-500/20">
+                  <div className="text-[10px] font-mono text-teal-700 dark:text-teal-400 uppercase">Imported</div>
+                  <div className="text-base font-bold text-teal-700 dark:text-teal-300">{excelSummary.importedCount}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#080C14] border border-rose-500/20">
-                  <div className="text-[10px] font-mono text-rose-400 uppercase">Failed</div>
-                  <div className="text-base font-bold text-rose-300">{excelSummary.failedCount}</div>
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-rose-500/25 dark:border-rose-500/20">
+                  <div className="text-[10px] font-mono text-rose-700 dark:text-rose-400 uppercase">Failed</div>
+                  <div className="text-base font-bold text-rose-700 dark:text-rose-300">{excelSummary.failedCount}</div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[#080C14] border border-amber-500/20">
-                  <div className="text-[10px] font-mono text-amber-400 uppercase">Duplicates</div>
-                  <div className="text-base font-bold text-amber-300">{excelSummary.duplicateCount}</div>
+                <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-amber-500/25 dark:border-amber-500/20">
+                  <div className="text-[10px] font-mono text-amber-700 dark:text-amber-400 uppercase">Duplicates</div>
+                  <div className="text-base font-bold text-amber-700 dark:text-amber-300">{excelSummary.duplicateCount}</div>
                 </div>
               </div>
 
               {excelSummary.errors?.length > 0 && (
-                <div className="max-h-56 overflow-y-auto rounded-lg border border-rose-500/25 bg-[#080C14]">
+                <div className="max-h-56 overflow-y-auto rounded-lg border border-rose-500/25 bg-slate-50 dark:bg-[#080C14]">
                   <table className="w-full text-left text-[11px]">
-                    <thead className="bg-rose-500/10 text-rose-300 font-mono uppercase border-b border-rose-500/20 sticky top-0">
+                    <thead className="bg-rose-500/10 text-rose-700 dark:text-rose-300 font-mono uppercase border-b border-rose-500/20 sticky top-0">
                       <tr>
                         <th className="py-2 px-3">Row</th>
                         <th className="py-2 px-3">Student / ID</th>
                         <th className="py-2 px-3">Errors</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-white/[0.05]">
+                    <tbody className="divide-y divide-slate-200 dark:divide-white/[0.05]">
                       {excelSummary.errors.map((errItem, idx) => (
                         <tr key={idx}>
-                          <td className="py-2 px-3 font-mono font-bold text-rose-300 align-top">
+                          <td className="py-2 px-3 font-mono font-bold text-rose-700 dark:text-rose-300 align-top">
                             #{errItem.row}
                           </td>
-                          <td className="py-2 px-3 text-slate-300 align-top">
-                            <div className="font-semibold text-white">{errItem.name}</div>
-                            <div className="font-mono text-[10px] text-slate-400">
+                          <td className="py-2 px-3 text-slate-700 dark:text-slate-300 align-top">
+                            <div className="font-semibold text-slate-900 dark:text-white">{errItem.name}</div>
+                            <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                               {errItem.rollNumber} • {errItem.email}
                             </div>
                           </td>
-                          <td className="py-2 px-3 text-rose-200 align-top">
+                          <td className="py-2 px-3 text-rose-700 dark:text-rose-200 align-top">
                             <ul className="list-disc list-inside space-y-0.5">
                               {errItem.reasons.map((r, i) => (
                                 <li key={i}>{r}</li>
@@ -1520,32 +1520,32 @@ export const AcademicSetupPage = () => {
           {/* Fields 1, 2, 3 */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 1. Department
               </label>
-              <div className="px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-xs font-semibold text-teal-300 truncate">
+              <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-xs font-semibold text-teal-700 dark:text-teal-300 truncate">
                 {selectedDept?.name} ({selectedDept?.code})
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 2. Academic Year
               </label>
-              <div className="px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-xs font-mono font-bold text-indigo-300">
+              <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300">
                 {selectedSession?.label}
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono font-semibold text-slate-400 uppercase mb-1">
+              <label className="block text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-400 uppercase mb-1">
                 3. Semester (1–8)
               </label>
               <select
                 value={batchSemester}
                 disabled={Boolean(activeBatch)}
                 onChange={(e) => setBatchSemester(parseInt(e.target.value, 10))}
-                className="w-full px-3 py-2 rounded-lg bg-[#080C14] border border-white/[0.08] text-white text-xs outline-none focus:border-jonquil disabled:opacity-60"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-jonquil disabled:opacity-60"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
                   <option key={sem} value={sem}>
@@ -1556,8 +1556,8 @@ export const AcademicSetupPage = () => {
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] text-amber-200 flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-800 dark:text-amber-200 flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>
               All {sessionStudents.length} active student(s) in {selectedSession?.label} will be set to Semester {activeBatch?.semester || batchSemester} and automatically enrolled in every subject added below.
             </span>
@@ -1579,21 +1579,21 @@ export const AcademicSetupPage = () => {
           ) : (
             <form
               onSubmit={handleConfirmBatchSubject}
-              className="p-4 rounded-xl bg-[#080C14] border border-downy/30 space-y-3"
+              className="p-4 rounded-xl bg-slate-50 dark:bg-[#080C14] border border-downy/30 space-y-3"
             >
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-bold text-downy uppercase tracking-wider flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" />
                   Add Subject to Semester {activeBatch?.semester} Batch
                 </h4>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400">
                   {selectedDept?.code} • Sem {activeBatch?.semester}
                 </span>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">
+                  <label className="block text-[10px] font-mono uppercase text-slate-600 dark:text-slate-400 mb-1">
                     Subject Code *
                   </label>
                   <input
@@ -1602,11 +1602,11 @@ export const AcademicSetupPage = () => {
                     value={subjectForm.code}
                     onChange={(e) => setSubjectForm({ ...subjectForm, code: e.target.value.toUpperCase() })}
                     placeholder="e.g. BCA-101"
-                    className="w-full px-3 py-2 rounded-lg bg-[#0D121D] border border-white/[0.08] text-white text-xs font-mono uppercase outline-none focus:border-downy"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono uppercase outline-none focus:border-downy"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">
+                  <label className="block text-[10px] font-mono uppercase text-slate-600 dark:text-slate-400 mb-1">
                     Credits *
                   </label>
                   <input
@@ -1616,17 +1616,17 @@ export const AcademicSetupPage = () => {
                     required
                     value={subjectForm.credits}
                     onChange={(e) => setSubjectForm({ ...subjectForm, credits: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0D121D] border border-white/[0.08] text-white text-xs outline-none focus:border-downy"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-downy"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">
+                  <label className="block text-[10px] font-mono uppercase text-slate-600 dark:text-slate-400 mb-1">
                     Subject Type *
                   </label>
                   <select
                     value={subjectForm.subjectType}
                     onChange={(e) => setSubjectForm({ ...subjectForm, subjectType: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0D121D] border border-white/[0.08] text-white text-xs outline-none focus:border-downy"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-downy"
                   >
                     <option value="theory">Theory</option>
                     <option value="practical">Practical</option>
@@ -1637,7 +1637,7 @@ export const AcademicSetupPage = () => {
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono uppercase text-slate-400 mb-1">
+                <label className="block text-[10px] font-mono uppercase text-slate-600 dark:text-slate-400 mb-1">
                   Course Title *
                 </label>
                 <input
@@ -1646,7 +1646,7 @@ export const AcademicSetupPage = () => {
                   value={subjectForm.name}
                   onChange={(e) => setSubjectForm({ ...subjectForm, name: e.target.value })}
                   placeholder="e.g. Database Management Systems"
-                  className="w-full px-3 py-2 rounded-lg bg-[#0D121D] border border-white/[0.08] text-white text-xs outline-none focus:border-downy"
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-downy"
                 />
               </div>
 
@@ -1666,18 +1666,18 @@ export const AcademicSetupPage = () => {
           {/* Created Subject List Shown Live Below */}
           {createdBatchSubjects.length > 0 && (
             <div className="space-y-2">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Created Subjects in Semester {activeBatch?.semester} Batch ({createdBatchSubjects.length})
               </div>
-              <div className="max-h-48 overflow-y-auto rounded-lg border border-white/[0.06] divide-y divide-white/[0.05] bg-[#080C14]">
+              <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 dark:border-white/[0.06] divide-y divide-slate-200/80 dark:divide-white/[0.05] bg-slate-50 dark:bg-[#080C14]">
                 {createdBatchSubjects.map((sub) => (
                   <div key={sub._id} className="px-3 py-2 flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
                       <span className="font-mono font-bold text-downy">{sub.code}</span>
-                      <span className="font-semibold text-white">{sub.name}</span>
+                      <span className="font-semibold text-slate-900 dark:text-white">{sub.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] capitalize text-slate-400">{sub.subjectType}</span>
+                      <span className="text-[10px] capitalize text-slate-500 dark:text-slate-400">{sub.subjectType}</span>
                       <Badge variant="melrose">{sub.credits} Cr</Badge>
                     </div>
                   </div>
@@ -1686,11 +1686,11 @@ export const AcademicSetupPage = () => {
             </div>
           )}
 
-          <div className="flex justify-end pt-2 border-t border-white/[0.06]">
+          <div className="flex justify-end pt-2 border-t border-slate-200 dark:border-white/[0.06]">
             <button
               type="button"
               onClick={() => setModalType(null)}
-              className="px-4 py-2 rounded-xl bg-charcoal-elevated text-white text-xs font-bold cursor-pointer hover:bg-white/[0.1]"
+              className="px-4 py-2 rounded-xl bg-charcoal-elevated text-alice text-xs font-bold cursor-pointer hover:bg-slate-200 dark:hover:bg-white/[0.1]"
             >
               Done
             </button>
@@ -1764,8 +1764,8 @@ export const AcademicSetupPage = () => {
         }
       >
         <div className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 space-y-1.5">
-            <div className="font-bold text-rose-300 flex items-center gap-1.5">
+          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 space-y-1.5">
+            <div className="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4" />
               Confirm Batch Deletion
             </div>
@@ -1774,7 +1774,7 @@ export const AcademicSetupPage = () => {
               <strong>{batchToDelete?.subjects?.length || 0} subject(s)</strong>, and their course enrollments/records so you can create a new batch under{" "}
               <strong>{selectedSession?.label}</strong>.
             </p>
-            <p className="text-teal-300 font-medium">
+            <p className="text-teal-700 dark:text-teal-300 font-medium">
               All {sessionStudents.length} student account(s) under {selectedSession?.label} will remain safe in the session.
             </p>
           </div>

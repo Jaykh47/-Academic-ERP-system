@@ -1,20 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 import { useToast } from "../../context/ToastContext";
 import { notificationApi } from "../../api/notificationApi";
 import {
   Bell,
   LogOut,
-  User,
   Shield,
   GraduationCap,
   Briefcase,
+  Sun,
+  Moon,
 } from "lucide-react";
-import { Badge } from "./Badge";
 
 export const Navbar = ({ onToggleSidebar }) => {
   const { user, role, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const { success, error } = useToast();
   const navigate = useNavigate();
 
@@ -22,7 +24,6 @@ export const Navbar = ({ onToggleSidebar }) => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [showNotifMenu, setShowNotifMenu] = useState(false);
 
-  // Fetch notifications
   const fetchNotifications = async () => {
     if (!user) return;
     try {
@@ -48,7 +49,7 @@ export const Navbar = ({ onToggleSidebar }) => {
       setUnreadCount(0);
       setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
       success("All notifications marked as read");
-    } catch (err) {
+    } catch {
       error("Failed to mark notifications as read");
     }
   };
@@ -60,12 +61,12 @@ export const Navbar = ({ onToggleSidebar }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-[#080B11]/90 backdrop-blur-xl border-b border-white/[0.07]">
+    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-white/90 dark:bg-[#080B11]/90 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.07] transition-colors">
       {/* Left: Mobile hamburger & College Branding */}
       <div className="flex items-center gap-3.5">
         <button
           onClick={onToggleSidebar}
-          className="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors border border-white/[0.06]"
+          className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-colors border border-slate-200 dark:border-white/[0.06]"
           aria-label="Toggle Navigation"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -74,48 +75,73 @@ export const Navbar = ({ onToggleSidebar }) => {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-teal-500/20 via-teal-500/10 to-transparent border border-teal-500/30 flex items-center justify-center text-teal-300 font-mono font-bold text-xs shadow-sm">
+          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-teal-500/20 via-teal-500/10 to-transparent border border-teal-600/30 dark:border-teal-500/30 flex items-center justify-center text-teal-700 dark:text-teal-300 font-mono font-bold text-xs shadow-sm">
             Δ
           </div>
 
-          <span className="font-bold tracking-tight text-white text-base md:text-lg">
-            Academia<span className="text-teal-400">Portal</span>
+          <span className="font-bold tracking-tight text-slate-900 dark:text-white text-base md:text-lg">
+            Academia<span className="text-teal-600 dark:text-teal-400">Portal</span>
           </span>
         </div>
       </div>
 
-      {/* Right: Actions, Notifications, Role chip & Logout */}
+      {/* Right: Theme Toggle, Role chip, Notifications, Profile & Logout */}
       <div className="flex items-center gap-2 md:gap-3.5">
+        {/* Theme Toggle Button */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
+          aria-label={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#0E1523] hover:bg-slate-200 dark:hover:bg-[#162033] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-mono transition-colors cursor-pointer"
+        >
+          {isDark ? (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline text-[11px]">Light</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5 text-indigo-600" />
+              <span className="hidden sm:inline text-[11px]">Dark</span>
+            </>
+          )}
+        </button>
+
         {/* Role Pill */}
-        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg border border-white/[0.08] bg-[#0E1523] text-xs font-mono">
-          {role === "admin" && <Shield className="w-3.5 h-3.5 text-teal-400" />}
-          {(role === "faculty" || role === "hod") && <Briefcase className="w-3.5 h-3.5 text-indigo-400" />}
-          {role === "student" && <GraduationCap className="w-3.5 h-3.5 text-amber-400" />}
-          <span className="uppercase text-slate-300 font-semibold tracking-wider text-[11px]">{role}</span>
+        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#0E1523] text-xs font-mono">
+          {role === "admin" && <Shield className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />}
+          {(role === "faculty" || role === "hod") && (
+            <Briefcase className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+          )}
+          {role === "student" && <GraduationCap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />}
+          <span className="uppercase text-slate-700 dark:text-slate-300 font-semibold tracking-wider text-[11px]">
+            {role}
+          </span>
         </div>
 
         {/* Notifications Popover */}
         <div className="relative">
           <button
             onClick={() => setShowNotifMenu(!showNotifMenu)}
-            className="relative p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors border border-transparent hover:border-white/[0.08]"
+            className="relative p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-colors border border-transparent hover:border-slate-200 dark:hover:border-white/[0.08] cursor-pointer"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 ring-4 ring-[#080B11]" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-[#080B11]" />
             )}
           </button>
 
           {showNotifMenu && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#0F1624] border border-white/[0.1] shadow-2xl z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-              <div className="p-3 border-b border-white/[0.07] flex items-center justify-between bg-[#0B101A]">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#0F1624] border border-slate-200 dark:border-white/[0.1] shadow-2xl z-50 overflow-hidden">
+              <div className="p-3 border-b border-slate-200 dark:border-white/[0.07] flex items-center justify-between bg-slate-50 dark:bg-[#0B101A]">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300 font-bold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300 font-bold">
                     Announcements
                   </span>
                   {unreadCount > 0 && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                       {unreadCount} unread
                     </span>
                   )}
@@ -123,14 +149,14 @@ export const Navbar = ({ onToggleSidebar }) => {
                 {unreadCount > 0 && (
                   <button
                     onClick={handleMarkAllRead}
-                    className="text-[11px] text-teal-400 hover:text-teal-300 font-medium transition-colors"
+                    className="text-[11px] text-teal-600 dark:text-teal-400 hover:text-teal-700 dark:hover:text-teal-300 font-medium transition-colors cursor-pointer"
                   >
                     Mark all read
                   </button>
                 )}
               </div>
 
-              <div className="max-h-72 overflow-y-auto divide-y divide-white/[0.04]">
+              <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-white/[0.04]">
                 {notifications.length === 0 ? (
                   <div className="p-6 text-center text-xs text-slate-500 font-mono">
                     No new announcements
@@ -139,17 +165,17 @@ export const Navbar = ({ onToggleSidebar }) => {
                   notifications.map((n) => (
                     <div
                       key={n._id}
-                      className={`p-3 text-xs transition-colors hover:bg-white/[0.02] ${
-                        !n.isRead ? "bg-teal-500/[0.03]" : ""
+                      className={`p-3 text-xs transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.02] ${
+                        !n.isRead ? "bg-teal-500/[0.06] dark:bg-teal-500/[0.03]" : ""
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-semibold text-slate-200">{n.title}</span>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{n.title}</span>
                         {!n.isRead && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-teal-400 shrink-0 mt-1" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-teal-500 dark:bg-teal-400 shrink-0 mt-1" />
                         )}
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                         {n.message}
                       </p>
                       <span className="text-[10px] font-mono text-slate-500 mt-1.5 block">
@@ -169,23 +195,23 @@ export const Navbar = ({ onToggleSidebar }) => {
         </div>
 
         {/* User Avatar & Logout */}
-        <div className="flex items-center gap-2 pl-2 border-l border-white/[0.08]">
+        <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-white/[0.08]">
           <Link
             to="/profile"
-            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/[0.05] text-slate-300 hover:text-white transition-colors"
+            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             title="My Profile"
           >
-            <div className="w-7 h-7 rounded-md bg-gradient-to-br from-slate-700 to-slate-900 border border-white/10 flex items-center justify-center text-xs font-mono font-bold text-slate-200">
+            <div className="w-7 h-7 rounded-md bg-slate-200 dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-900 border border-slate-300 dark:border-white/10 flex items-center justify-center text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
               {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
             </div>
-            <span className="hidden md:inline-block text-xs font-medium max-w-[110px] truncate text-slate-200">
+            <span className="hidden md:inline-block text-xs font-medium max-w-[110px] truncate text-slate-700 dark:text-slate-200">
               {user?.name}
             </span>
           </Link>
 
           <button
             onClick={handleLogout}
-            className="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors border border-transparent hover:border-rose-500/20"
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors border border-transparent hover:border-rose-200 dark:hover:border-rose-500/20 cursor-pointer"
             title="Sign Out"
             aria-label="Logout"
           >

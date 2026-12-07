@@ -3,6 +3,7 @@ import { academicApi } from "../../api/academicApi";
 import { analyticsApi } from "../../api/analyticsApi";
 import { reportApi } from "../../api/reportApi";
 import { useToast } from "../../context/ToastContext";
+import { useTheme } from "../../context/ThemeContext";
 import { LoadingSpinner } from "../../components/common/LoadingSpinner";
 import { Badge } from "../../components/common/Badge";
 import { StatCard } from "../../components/common/StatCard";
@@ -28,6 +29,7 @@ import {
 
 export const DepartmentAnalyticsPage = () => {
   const { success, error } = useToast();
+  const { isDark } = useTheme();
   const [loading, setLoading] = useState(true);
   const [subjects, setSubjects] = useState([]);
   const [selectedSubjectId, setSelectedSubjectId] = useState("");
@@ -239,24 +241,24 @@ export const DepartmentAnalyticsPage = () => {
             <BarChart data={gradeDistribution} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <XAxis
                 dataKey="grade"
-                stroke="#8FA0B3"
+                stroke={isDark ? "#8FA0B3" : "#475569"}
                 fontSize={12}
                 tickLine={false}
-                axisLine={{ stroke: "rgba(239, 244, 247, 0.1)" }}
+                axisLine={{ stroke: isDark ? "rgba(239, 244, 247, 0.1)" : "rgba(15, 23, 42, 0.12)" }}
               />
               <YAxis
-                stroke="#8FA0B3"
+                stroke={isDark ? "#8FA0B3" : "#475569"}
                 fontSize={12}
                 tickLine={false}
-                axisLine={{ stroke: "rgba(239, 244, 247, 0.1)" }}
+                axisLine={{ stroke: isDark ? "rgba(239, 244, 247, 0.1)" : "rgba(15, 23, 42, 0.12)" }}
                 allowDecimals={false}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#131D28",
-                  borderColor: "rgba(239, 244, 247, 0.1)",
+                  backgroundColor: isDark ? "#131D28" : "#FFFFFF",
+                  borderColor: isDark ? "rgba(239, 244, 247, 0.1)" : "#CBD5E1",
                   borderRadius: "12px",
-                  color: "#EFF4F7",
+                  color: isDark ? "#EFF4F7" : "#0F172A",
                   fontSize: "12px",
                 }}
                 formatter={(val) => [`${val} student(s)`, "Frequency"]}
@@ -316,7 +318,7 @@ export const DepartmentAnalyticsPage = () => {
                       {item.sgpa ?? "4.2"}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="text-[11px] text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/25 dark:border-rose-500/20">
                         {item.reason || "Severe Attendance Deficit (<75%)"}
                       </span>
                     </td>

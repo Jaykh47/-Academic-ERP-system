@@ -140,7 +140,7 @@ export const StudentNotifications = () => {
                 )}
                 <button
                   onClick={() => handleDelete(n._id)}
-                  className="p-1.5 rounded-lg text-alice-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                  className="p-1.5 rounded-lg text-alice-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                   title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />

@@ -417,12 +417,12 @@ export const ClassAttendancePage = () => {
       {/* Strictly Gate Attendance Taking Behind an Existing Class Schedule */}
       {!selectedSession ? (
         <div className="rounded-3xl bg-charcoal-card border border-dashed border-charcoal-border p-12 text-center space-y-4">
-          <CalendarPlus className="w-10 h-10 text-teal-400 mx-auto" />
+          <CalendarPlus className="w-10 h-10 text-teal-600 dark:text-teal-400 mx-auto" />
           <div className="space-y-1">
-            <h3 className="text-base font-bold text-white">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
               {selectedSubjectId ? "No Class Schedule Created Yet" : "No Courses Assigned"}
             </h3>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
               {selectedSubjectId
                 ? "Attendance cannot be taken until a class schedule is created for this course. Schedule a class session first to mark student attendance."
                 : "You do not have any assigned subjects yet."}
@@ -450,7 +450,7 @@ export const ClassAttendancePage = () => {
                 </span>
                 <Badge variant={isClosed ? "neutral" : "warning"}>
                   {isClosed ? (
-                    <span className="flex items-center gap-1 text-teal-300">
+                    <span className="flex items-center gap-1 text-teal-700 dark:text-teal-300">
                       <Lock className="w-3 h-3" /> SCHEDULE CLOSED • SUBMITTED
                     </span>
                   ) : (
@@ -493,7 +493,7 @@ export const ClassAttendancePage = () => {
                   </button>
                   <button
                     onClick={() => handleMarkAll("absent")}
-                    className="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-bold transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 text-xs font-bold transition-all cursor-pointer"
                   >
                     All Absent
                   </button>
@@ -524,8 +524,8 @@ export const ClassAttendancePage = () => {
               <div className="text-xl font-bold text-downy mt-0.5">{presentCount}</div>
             </div>
             <div className="p-3.5 rounded-xl bg-charcoal-card border border-rose-500/30 text-center">
-              <div className="text-[11px] text-rose-400 uppercase font-semibold">Absent</div>
-              <div className="text-xl font-bold text-rose-400 mt-0.5">{absentCount}</div>
+              <div className="text-[11px] text-rose-700 dark:text-rose-400 uppercase font-semibold">Absent</div>
+              <div className="text-xl font-bold text-rose-700 dark:text-rose-400 mt-0.5">{absentCount}</div>
             </div>
             <div className="p-3.5 rounded-xl bg-charcoal-card border border-jonquil/30 text-center">
               <div className="text-[11px] text-jonquil uppercase font-semibold">Session Rate</div>
@@ -555,7 +555,7 @@ export const ClassAttendancePage = () => {
                     type="button"
                     onClick={handleCancelEdit}
                     disabled={submitting}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-charcoal-elevated text-alice-muted hover:text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-charcoal-elevated text-alice-muted hover:text-alice text-xs font-bold cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     <span>Cancel</span>

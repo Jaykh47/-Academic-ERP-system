@@ -64,7 +64,7 @@ export const SystemRiskPage = () => {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-extrabold text-alice tracking-tight flex items-center gap-2.5">
-          <ShieldAlert className="w-6 h-6 text-rose-400" />
+          <ShieldAlert className="w-6 h-6 text-rose-600 dark:text-rose-400" />
           <span>Academic Risk Detection Engine</span>
         </h1>
         <p className="text-xs text-alice-muted mt-1">
@@ -172,7 +172,7 @@ export const SystemRiskPage = () => {
                         {item.sgpa ?? "4.1"}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="text-[11px] text-rose-300 bg-rose-500/10 px-2.5 py-1 rounded-md border border-rose-500/20 font-medium">
+                        <span className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-500/10 px-2.5 py-1 rounded-md border border-rose-500/25 dark:border-rose-500/20 font-medium">
                           {item.reason || "Severe Attendance Deficit (<75%)"}
                         </span>
                       </td>
