@@ -425,12 +425,12 @@ export const UserManagementPage = () => {
       </div>
 
       {/* ── DIRECTORY CONTAINER: SECTION SWITCHER, DEPARTMENT FILTER & ROSTER TABLE ── */}
-      <div className="rounded-xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] space-y-5">
+      <div className="rounded-xl bg-[#EEF3F8] dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-300/80 dark:border-white/[0.07] p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] space-y-5">
         {/* Section Header & Segmented Switcher */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-200 dark:border-white/[0.06] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-300/80 dark:border-white/[0.06] gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 font-bold">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-teal-500/15 text-teal-800 dark:text-teal-300 border border-teal-600/25 dark:border-teal-500/20 font-bold">
                 {activeDepartment?.code || "ALL"}
               </span>
               <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
@@ -443,19 +443,19 @@ export const UserManagementPage = () => {
           </div>
 
           {/* Segmented Switcher */}
-          <div className="inline-flex flex-wrap items-center p-1 rounded-lg bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] self-start sm:self-auto">
+          <div className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#DCE4F0] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setActiveSection("staff")}
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 activeSection === "staff"
-                  ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10 font-semibold"
+                  ? "bg-[#F4F7FB] dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-300 dark:border-white/10 font-semibold"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <Briefcase className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Faculty & Staff</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-indigo-50 dark:bg-[#0A0E17] text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-white/[0.06]">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#E7E9FA] dark:bg-[#0A0E17] text-indigo-800 dark:text-indigo-300 border border-indigo-300/70 dark:border-white/[0.06]">
                 {currentStats.staff}
               </span>
             </button>
@@ -465,13 +465,13 @@ export const UserManagementPage = () => {
               onClick={() => setActiveSection("student")}
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 activeSection === "student"
-                  ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10 font-semibold"
+                  ? "bg-[#F4F7FB] dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-300 dark:border-white/10 font-semibold"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>Students</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-amber-50 dark:bg-[#0A0E17] text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-white/[0.06]">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#F7EEDB] dark:bg-[#0A0E17] text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-white/[0.06]">
                 {currentStats.students}
               </span>
             </button>
@@ -481,13 +481,13 @@ export const UserManagementPage = () => {
               onClick={() => setActiveSection("admin")}
               className={`flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
                 activeSection === "admin"
-                  ? "bg-white dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-white/10 font-semibold"
+                  ? "bg-[#F4F7FB] dark:bg-[#151D2E] text-slate-900 dark:text-white shadow-sm border border-slate-300 dark:border-white/10 font-semibold"
                   : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
               }`}
             >
               <Shield className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span>Administrators</span>
-              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-teal-50 dark:bg-[#0A0E17] text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-white/[0.06]">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#E1F1EE] dark:bg-[#0A0E17] text-teal-800 dark:text-teal-300 border border-teal-300/70 dark:border-white/[0.06]">
                 {currentStats.admins}
               </span>
             </button>
@@ -497,7 +497,7 @@ export const UserManagementPage = () => {
         {/* Search & Department / Semester / Status Filters */}
         <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
           <div className="relative w-full lg:w-80">
-            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-500 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
@@ -509,7 +509,7 @@ export const UserManagementPage = () => {
                   ? "Search students by name, roll no, enrollment..."
                   : "Search admins by name or email..."
               }
-              className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50 transition-all placeholder:text-slate-400 dark:placeholder:text-slate-500"
+              className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50 transition-all placeholder:text-slate-500"
             />
           </div>
 
@@ -517,11 +517,11 @@ export const UserManagementPage = () => {
             {/* Department Filter */}
             {activeSection !== "admin" && (
               <div className="flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                <Building2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
                 <select
                   value={selectedDeptId}
                   onChange={(e) => setSelectedDeptId(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                 >
                   <option value="all">All Departments</option>
                   {departments.map((d) => (
@@ -538,7 +538,7 @@ export const UserManagementPage = () => {
               <select
                 value={semesterFilter}
                 onChange={(e) => setSemesterFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                className="px-2.5 py-1.5 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               >
                 <option value="">All Semesters</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
@@ -551,11 +551,11 @@ export const UserManagementPage = () => {
 
             {/* Status Filter */}
             <div className="flex items-center gap-1.5">
-              <Filter className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
+              <Filter className="w-3.5 h-3.5 text-slate-500" />
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                className="px-2.5 py-1.5 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-800 dark:text-slate-200 text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               >
                 <option value="all">All Status</option>
                 <option value="active">Active Only</option>
@@ -563,16 +563,16 @@ export const UserManagementPage = () => {
               </select>
             </div>
 
-            <span className="text-[11px] text-slate-500 font-mono">
+            <span className="text-[11px] text-slate-600 dark:text-slate-500 font-mono">
               {filteredRecords.length} record{filteredRecords.length === 1 ? "" : "s"}
             </span>
           </div>
         </div>
 
         {/* ── Table Roster ── */}
-        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-white/[0.06]">
+        <div className="overflow-x-auto rounded-lg border border-slate-300/80 dark:border-white/[0.06]">
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-200">
-            <thead className="bg-slate-50 dark:bg-[#080C14] text-[10px] font-mono tracking-widest text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-white/[0.06]">
+            <thead className="bg-[#DCE5F2] dark:bg-[#080C14] text-[10px] font-mono tracking-widest text-slate-600 dark:text-slate-400 uppercase border-b border-slate-300/80 dark:border-white/[0.06]">
               <tr>
                 <th className="py-2.5 px-4 font-semibold">Name & Email</th>
                 {activeSection === "staff" && (
@@ -600,7 +600,7 @@ export const UserManagementPage = () => {
                 <th className="py-2.5 px-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.04]">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
@@ -618,12 +618,12 @@ export const UserManagementPage = () => {
                     <tr
                       key={item._id || userId}
                       onClick={() => setSelectedUserDetail(item)}
-                      className="hover:bg-slate-50/90 dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
+                      className="hover:bg-[#E4ECF7] dark:hover:bg-white/[0.02] transition-colors cursor-pointer group"
                     >
                       {/* Name & Email */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-300/70 dark:border-white/10 flex items-center justify-center font-mono font-bold text-xs text-slate-700 dark:text-slate-300 shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D5DFEE] to-[#C4D1E4] dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-white/10 flex items-center justify-center font-mono font-bold text-xs text-slate-800 dark:text-slate-300 shrink-0">
                             {userObj.avatar ? (
                               <img
                                 src={userObj.avatar}
@@ -660,7 +660,7 @@ export const UserManagementPage = () => {
                             {item.designation || "Faculty Member"}
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#080C14] text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-white/[0.08]">
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#E1F1EE] dark:bg-[#080C14] text-teal-800 dark:text-teal-300 border border-teal-600/20 dark:border-white/[0.08]">
                               {item.departmentId?.code || "N/A"}
                             </span>
                           </td>
@@ -677,7 +677,7 @@ export const UserManagementPage = () => {
                             Sem {item.currentSemester}
                           </td>
                           <td className="py-3 px-4 text-center">
-                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-[#080C14] text-teal-700 dark:text-teal-300 border border-slate-200 dark:border-white/[0.08]">
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#E1F1EE] dark:bg-[#080C14] text-teal-800 dark:text-teal-300 border border-teal-600/20 dark:border-white/[0.08]">
                               {item.departmentId?.code || "N/A"}
                             </span>
                           </td>
@@ -735,7 +735,7 @@ export const UserManagementPage = () => {
                               setSelectedUserDetail(item);
                             }}
                             title="View Profile"
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white text-[11px] font-mono transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#E1E9F4] hover:bg-[#D4DFEE] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-slate-300/80 dark:border-white/10 text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white text-[11px] font-mono transition-all cursor-pointer"
                           >
                             <Eye className="w-3 h-3 text-teal-600 dark:text-teal-400" />
                             <span>View</span>
@@ -805,7 +805,7 @@ export const UserManagementPage = () => {
 
             return (
               <div className="space-y-4">
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] flex items-center justify-between">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-300/70 dark:border-white/10 flex items-center justify-center font-mono font-bold text-lg text-teal-700 dark:text-teal-300 shrink-0">
                       {userObj.avatar ? (
@@ -834,7 +834,7 @@ export const UserManagementPage = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                  <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                     <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Department</span>
                     <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                       {selectedUserDetail.departmentId?.name || "College Administration"}
@@ -846,7 +846,7 @@ export const UserManagementPage = () => {
                     )}
                   </div>
 
-                  <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                  <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                     <span className="text-[10px] uppercase font-mono font-bold text-slate-500">
                       {isStudent ? "Roll Number" : isFaculty ? "Employee ID" : "Account ID"}
                     </span>
@@ -857,28 +857,28 @@ export const UserManagementPage = () => {
 
                   {isStudent && (
                     <>
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Current Semester</span>
                         <p className="font-bold text-amber-700 dark:text-amber-300 mt-0.5">
                           Semester {selectedUserDetail.currentSemester}
                         </p>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Enrollment No</span>
                         <p className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">
                           {selectedUserDetail.enrollmentNumber || "N/A"}
                         </p>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Academic Session</span>
                         <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                           {selectedUserDetail.admissionSessionId?.label || "N/A"}
                         </p>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Guardian / Phone</span>
                         <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                           {selectedUserDetail.guardianName || "Not provided"}
@@ -890,14 +890,14 @@ export const UserManagementPage = () => {
 
                   {isFaculty && (
                     <>
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Designation</span>
                         <p className="font-bold text-indigo-700 dark:text-indigo-300 mt-0.5">
                           {selectedUserDetail.designation || "Assistant Professor"}
                         </p>
                       </div>
 
-                      <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.06]">
+                      <div className="p-3 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.06]">
                         <span className="text-[10px] uppercase font-mono font-bold text-slate-500">Role</span>
                         <p className="font-semibold text-slate-900 dark:text-white mt-0.5">
                           {userObj.role === "hod" ? "Head of Department (HOD)" : "Faculty Member"}
@@ -983,7 +983,7 @@ export const UserManagementPage = () => {
                   required
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                  className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                 />
               </div>
               <div>
@@ -995,7 +995,7 @@ export const UserManagementPage = () => {
                   required
                   value={editForm.email}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                  className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                 />
               </div>
             </div>
@@ -1010,7 +1010,7 @@ export const UserManagementPage = () => {
                 value={editForm.password}
                 onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
                 placeholder="Min 8 chars only if resetting password"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
               />
             </div>
 
@@ -1028,7 +1028,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, rollNumber: e.target.value.toUpperCase() })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono uppercase outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono uppercase outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                   <div>
@@ -1042,7 +1042,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, enrollmentNumber: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                 </div>
@@ -1055,7 +1055,7 @@ export const UserManagementPage = () => {
                     <select
                       value={editForm.departmentId}
                       onChange={(e) => handleEditDepartmentChange(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     >
                       {departments.map((d) => (
                         <option key={d._id} value={d._id}>
@@ -1073,7 +1073,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, admissionSessionId: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     >
                       {editStudentDeptSessions.length === 0 ? (
                         <option value="">No sessions in this dept</option>
@@ -1098,7 +1098,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, currentSemester: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
                         <option key={sem} value={sem}>
@@ -1119,7 +1119,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, admissionYear: e.target.value })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                   <div>
@@ -1129,7 +1129,7 @@ export const UserManagementPage = () => {
                     <select
                       value={editForm.status}
                       onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     >
                       <option value="active">Active</option>
                       <option value="detained">Detained</option>
@@ -1149,7 +1149,7 @@ export const UserManagementPage = () => {
                       value={editForm.phone}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                       placeholder="10-digit phone"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                   <div>
@@ -1160,7 +1160,7 @@ export const UserManagementPage = () => {
                       type="text"
                       value={editForm.guardianName}
                       onChange={(e) => setEditForm({ ...editForm, guardianName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-teal-600 dark:focus:border-teal-400/50"
                     />
                   </div>
                 </div>
@@ -1179,7 +1179,7 @@ export const UserManagementPage = () => {
                       onChange={(e) =>
                         setEditForm({ ...editForm, employeeId: e.target.value.toUpperCase() })
                       }
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono uppercase outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs font-mono uppercase outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     />
                   </div>
                   <div>
@@ -1189,7 +1189,7 @@ export const UserManagementPage = () => {
                     <select
                       value={editForm.role}
                       onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     >
                       <option value="faculty">Faculty Member</option>
                       <option value="hod">Head of Department (HOD)</option>
@@ -1202,7 +1202,7 @@ export const UserManagementPage = () => {
                     <select
                       value={editForm.designation}
                       onChange={(e) => setEditForm({ ...editForm, designation: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     >
                       <option value="Assistant Professor">Assistant Professor</option>
                       <option value="Associate Professor">Associate Professor</option>
@@ -1222,7 +1222,7 @@ export const UserManagementPage = () => {
                     <select
                       value={editForm.departmentId}
                       onChange={(e) => handleEditDepartmentChange(e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     >
                       {departments.map((d) => (
                         <option key={d._id} value={d._id}>
@@ -1240,7 +1240,7 @@ export const UserManagementPage = () => {
                       value={editForm.phone}
                       onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                       placeholder="10-digit phone"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     />
                   </div>
                   <div>
@@ -1252,7 +1252,7 @@ export const UserManagementPage = () => {
                       value={editForm.qualification}
                       onChange={(e) => setEditForm({ ...editForm, qualification: e.target.value })}
                       placeholder="e.g. Ph.D, M.Tech"
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                      className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
                     />
                   </div>
                 </div>
@@ -1266,7 +1266,7 @@ export const UserManagementPage = () => {
                   setEditTarget(null);
                   setEditForm(null);
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-medium cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg bg-[#DCE4F0] hover:bg-[#D0DAE8] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-medium cursor-pointer"
               >
                 Cancel
               </button>
@@ -1347,7 +1347,7 @@ export const UserManagementPage = () => {
               value={facultyForm.name}
               onChange={(e) => setFacultyForm({ ...facultyForm, name: e.target.value })}
               placeholder="e.g. Dr. Rajesh Sharma"
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+              className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
             />
           </div>
 
@@ -1362,7 +1362,7 @@ export const UserManagementPage = () => {
                 value={facultyForm.email}
                 onChange={(e) => setFacultyForm({ ...facultyForm, email: e.target.value })}
                 placeholder="rajesh@faculty.college.com"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
               />
             </div>
             <div>
@@ -1375,7 +1375,7 @@ export const UserManagementPage = () => {
                 value={facultyForm.password}
                 onChange={(e) => setFacultyForm({ ...facultyForm, password: e.target.value })}
                 placeholder="Faculty@1234 (min 8 chars)"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
               />
             </div>
           </div>
@@ -1391,7 +1391,7 @@ export const UserManagementPage = () => {
                 value={facultyForm.employeeId}
                 onChange={(e) => setFacultyForm({ ...facultyForm, employeeId: e.target.value })}
                 placeholder="FAC-2026-009"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
               />
             </div>
             <div>
@@ -1401,7 +1401,7 @@ export const UserManagementPage = () => {
               <select
                 value={facultyForm.role}
                 onChange={(e) => setFacultyForm({ ...facultyForm, role: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
               >
                 <option value="faculty">Faculty Member</option>
                 <option value="hod">Head of Department (HOD)</option>
@@ -1414,7 +1414,7 @@ export const UserManagementPage = () => {
               <select
                 value={facultyForm.designation}
                 onChange={(e) => setFacultyForm({ ...facultyForm, designation: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+                className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
               >
                 <option value="Assistant Professor">Assistant Professor</option>
                 <option value="Associate Professor">Associate Professor</option>
@@ -1433,7 +1433,7 @@ export const UserManagementPage = () => {
             <select
               value={facultyForm.departmentId}
               onChange={(e) => setFacultyForm({ ...facultyForm, departmentId: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
+              className="w-full px-3 py-2 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-slate-900 dark:text-white text-xs outline-none focus:border-indigo-600 dark:focus:border-indigo-400/50"
             >
               {departments.map((d) => (
                 <option key={d._id} value={d._id}>
@@ -1447,7 +1447,7 @@ export const UserManagementPage = () => {
             <button
               type="button"
               onClick={() => setIsFacultyModalOpen(false)}
-              className="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-medium cursor-pointer"
+              className="px-3.5 py-1.5 rounded-lg bg-[#DCE4F0] hover:bg-[#D0DAE8] dark:bg-white/[0.04] dark:hover:bg-white/[0.08] text-slate-700 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white text-xs font-medium cursor-pointer"
             >
               Cancel
             </button>

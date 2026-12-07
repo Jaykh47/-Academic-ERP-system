@@ -26,9 +26,9 @@ export const Modal = ({ isOpen, onClose, title, subtitle, children, maxWidth = "
       />
 
       <div
-        className={`relative w-full ${maxWidth} rounded-xl bg-white dark:bg-[#0D121D] border border-slate-200 dark:border-white/[0.08] p-5 sm:p-6 shadow-2xl dark:shadow-[0_4px_30px_-2px_rgba(0,0,0,0.7)] transition-all duration-200 z-10 max-h-[90vh] flex flex-col`}
+        className={`relative w-full ${maxWidth} rounded-xl bg-[#EEF3F8] dark:bg-[#0D121D] border border-slate-300 dark:border-white/[0.08] p-5 sm:p-6 shadow-2xl dark:shadow-[0_4px_30px_-2px_rgba(0,0,0,0.7)] transition-all duration-200 z-10 max-h-[90vh] flex flex-col`}
       >
-        <div className="flex items-start justify-between pb-3.5 border-b border-slate-200 dark:border-white/[0.07] mb-4">
+        <div className="flex items-start justify-between pb-3.5 border-b border-slate-300/80 dark:border-white/[0.07] mb-4">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}

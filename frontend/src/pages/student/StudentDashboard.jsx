@@ -91,7 +91,7 @@ export const StudentDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Top Welcome Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-6 md:p-8 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)]">
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#E2F2F0] via-[#ECF2F8] to-[#F6EDE0] dark:bg-none dark:bg-[#0D121D]/80 backdrop-blur-xl border border-teal-600/20 dark:border-white/[0.07] p-6 md:p-8 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)]">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <Link
@@ -99,7 +99,7 @@ export const StudentDashboard = () => {
               className="relative group shrink-0"
               title="View Profile"
             >
-              <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-300/80 dark:border-white/10 group-hover:border-teal-500 dark:group-hover:border-teal-400 transition-colors flex items-center justify-center text-slate-900 dark:text-white font-mono font-bold text-lg shadow-sm">
+              <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden bg-gradient-to-br from-[#D6E1EF] to-[#C4D2E4] dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-white/10 group-hover:border-teal-600 dark:group-hover:border-teal-400 transition-colors flex items-center justify-center text-slate-900 dark:text-white font-mono font-bold text-lg shadow-sm">
                 {user?.avatar ? (
                   <img src={user.avatar} alt={user?.name} className="w-full h-full object-cover" />
                 ) : (
@@ -112,7 +112,7 @@ export const StudentDashboard = () => {
             </Link>
 
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-xs font-mono">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#DCE6F2] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-xs font-mono">
                 <span className="text-slate-500 dark:text-slate-400">Roll No:</span>
                 <span className="text-teal-700 dark:text-teal-400 font-semibold">
                   {profile?.rollNumber || "BCA-001"}

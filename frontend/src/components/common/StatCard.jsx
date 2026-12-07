@@ -24,8 +24,15 @@ export const StatCard = ({
     rose: "text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/25 dark:border-rose-500/20",
   }[accent] || "text-teal-700 dark:text-teal-400 bg-teal-500/10 border-teal-500/25 dark:border-teal-500/20";
 
+  const cardTint = {
+    downy: "bg-[#E4F2F0] dark:bg-[#0D121D]/80 border-teal-600/25 dark:border-white/[0.07] hover:border-teal-600/45",
+    melrose: "bg-[#EAEBFB] dark:bg-[#0D121D]/80 border-indigo-600/25 dark:border-white/[0.07] hover:border-indigo-600/45",
+    jonquil: "bg-[#F7EFE0] dark:bg-[#0D121D]/80 border-amber-600/25 dark:border-white/[0.07] hover:border-amber-600/45",
+    rose: "bg-[#F8EAEF] dark:bg-[#0D121D]/80 border-rose-600/25 dark:border-white/[0.07] hover:border-rose-600/45",
+  }[accent] || "bg-[#E4F2F0] dark:bg-[#0D121D]/80 border-teal-600/25 dark:border-white/[0.07] hover:border-teal-600/45";
+
   return (
-    <div className="group relative overflow-hidden rounded-xl bg-white dark:bg-[#0D121D]/80 backdrop-blur-md border border-slate-200 dark:border-white/[0.07] p-5 shadow-sm dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4)] transition-all duration-300 hover:border-slate-300 dark:hover:border-white/[0.14] hover:-translate-y-0.5">
+    <div className={`group relative overflow-hidden rounded-xl backdrop-blur-md border p-5 shadow-sm dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.4)] transition-all duration-300 dark:hover:border-white/[0.14] hover:-translate-y-0.5 ${cardTint}`}>
       <div
         className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${topAccent} opacity-80 group-hover:opacity-100 transition-opacity`}
       />
@@ -55,7 +62,7 @@ export const StatCard = ({
       </div>
 
       {trend && (
-        <div className="mt-3.5 pt-3 border-t border-slate-100 dark:border-white/[0.05] flex items-center justify-between text-xs">
+        <div className="mt-3.5 pt-3 border-t border-slate-300/60 dark:border-white/[0.05] flex items-center justify-between text-xs">
           <div className="flex items-center gap-1.5 font-mono text-[11px]">
             {trendType === "up" && (
               <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">

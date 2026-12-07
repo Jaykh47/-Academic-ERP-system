@@ -77,12 +77,12 @@ export const AdminDashboard = () => {
   return (
     <div className="space-y-6">
       {/* Overview Banner */}
-      <div className="relative overflow-hidden rounded-xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-6 md:p-8 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)]">
-        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-teal-500/[0.04] dark:from-teal-500/[0.03] to-transparent pointer-events-none" />
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#E2F2F0] via-[#ECF3F9] to-[#E3EBF6] dark:bg-none dark:bg-[#0D121D]/80 backdrop-blur-xl border border-teal-600/20 dark:border-white/[0.07] p-6 md:p-8 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)]">
+        <div className="absolute top-0 right-0 w-96 h-full bg-gradient-to-l from-teal-500/[0.06] dark:from-teal-500/[0.03] to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] text-xs font-mono">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#DCE6F3] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] text-xs font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-teal-600 dark:bg-teal-400" />
               <span className="text-slate-700 dark:text-slate-300">ADMIN OVERVIEW</span>
               {currentSession && (
@@ -112,7 +112,7 @@ export const AdminDashboard = () => {
 
             <Link
               to="/admin/academic"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200/80 dark:bg-[#111726] dark:hover:bg-[#182135] text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white border border-slate-200 dark:border-white/[0.1] hover:border-slate-300 dark:hover:border-white/20 font-medium text-xs transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#DCE4F1] hover:bg-[#D0DBE9] dark:bg-[#111726] dark:hover:bg-[#182135] text-slate-800 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white border border-slate-300/90 dark:border-white/[0.1] hover:border-slate-400 dark:hover:border-white/20 font-medium text-xs transition-all shadow-sm"
             >
               <BookOpen className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
               <span>Academic Setup</span>
@@ -169,8 +169,8 @@ export const AdminDashboard = () => {
       </div>
 
       {/* Recent Users */}
-      <div className="rounded-xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/[0.06]">
+      <div className="rounded-xl bg-[#EEF3F8] dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-300/80 dark:border-white/[0.07] p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-300/80 dark:border-white/[0.06]">
           <div>
             <div className="flex items-center gap-2">
               <Activity className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
@@ -189,9 +189,9 @@ export const AdminDashboard = () => {
           </Link>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-white/[0.06]">
+        <div className="overflow-x-auto rounded-lg border border-slate-300/80 dark:border-white/[0.06]">
           <table className="w-full text-left text-xs text-slate-700 dark:text-slate-200">
-            <thead className="bg-slate-50 dark:bg-[#080C14] text-[10px] font-mono tracking-widest text-slate-500 dark:text-slate-400 uppercase border-b border-slate-200 dark:border-white/[0.06]">
+            <thead className="bg-[#DCE5F2] dark:bg-[#080C14] text-[10px] font-mono tracking-widest text-slate-600 dark:text-slate-400 uppercase border-b border-slate-300/80 dark:border-white/[0.06]">
               <tr>
                 <th className="py-2.5 px-4 font-semibold">User</th>
                 <th className="py-2.5 px-4 font-semibold">Email</th>
@@ -200,7 +200,7 @@ export const AdminDashboard = () => {
                 <th className="py-2.5 px-4 font-semibold text-right">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/[0.04]">
+            <tbody className="divide-y divide-slate-200/90 dark:divide-white/[0.04]">
               {recentUsers.length > 0 ? (
                 recentUsers.map((u) => {
                   const roleVariant =
@@ -213,9 +213,9 @@ export const AdminDashboard = () => {
                   const isAct = u.accountStatus === "active" || !u.accountStatus;
 
                   return (
-                    <tr key={u._id} className="hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors">
+                    <tr key={u._id} className="hover:bg-[#E4ECF6] dark:hover:bg-white/[0.02] transition-colors">
                       <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-md bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-300/70 dark:border-white/10 flex items-center justify-center text-[10px] font-mono font-bold text-slate-700 dark:text-slate-300">
+                        <div className="w-7 h-7 rounded-md bg-gradient-to-br from-[#D6E0EE] to-[#C5D2E5] dark:from-slate-800 dark:to-slate-900 border border-slate-300 dark:border-white/10 flex items-center justify-center text-[10px] font-mono font-bold text-slate-800 dark:text-slate-300">
                           {u.name?.charAt(0) || "U"}
                         </div>
                         <span>{u.name}</span>

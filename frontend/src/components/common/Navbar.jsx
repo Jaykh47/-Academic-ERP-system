@@ -61,12 +61,12 @@ export const Navbar = ({ onToggleSidebar }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-white/90 dark:bg-[#080B11]/90 backdrop-blur-xl border-b border-slate-200 dark:border-white/[0.07] transition-colors">
+    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-[#E9EFF8]/95 dark:bg-[#080B11]/90 backdrop-blur-xl border-b border-slate-300/80 dark:border-white/[0.07] transition-colors">
       {/* Left: Mobile hamburger & College Branding */}
       <div className="flex items-center gap-3.5">
         <button
           onClick={onToggleSidebar}
-          className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.05] transition-colors border border-slate-200 dark:border-white/[0.06]"
+          className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-[#DCE4F0] dark:hover:bg-white/[0.05] transition-colors border border-slate-300/80 dark:border-white/[0.06]"
           aria-label="Toggle Navigation"
         >
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -93,7 +93,7 @@ export const Navbar = ({ onToggleSidebar }) => {
           onClick={toggleTheme}
           title={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
           aria-label={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#0E1523] hover:bg-slate-200 dark:hover:bg-[#162033] border border-slate-200 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-mono transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#DCE4F0] dark:bg-[#0E1523] hover:bg-[#D0DAE8] dark:hover:bg-[#162033] border border-slate-300/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-mono transition-colors cursor-pointer"
         >
           {isDark ? (
             <>
@@ -109,7 +109,7 @@ export const Navbar = ({ onToggleSidebar }) => {
         </button>
 
         {/* Role Pill */}
-        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-slate-100 dark:bg-[#0E1523] text-xs font-mono">
+        <div className="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-lg border border-slate-300/80 dark:border-white/[0.08] bg-[#DCE4F0] dark:bg-[#0E1523] text-xs font-mono">
           {role === "admin" && <Shield className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />}
           {(role === "faculty" || role === "hod") && (
             <Briefcase className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -134,8 +134,8 @@ export const Navbar = ({ onToggleSidebar }) => {
           </button>
 
           {showNotifMenu && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-white dark:bg-[#0F1624] border border-slate-200 dark:border-white/[0.1] shadow-2xl z-50 overflow-hidden">
-              <div className="p-3 border-b border-slate-200 dark:border-white/[0.07] flex items-center justify-between bg-slate-50 dark:bg-[#0B101A]">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-[#EEF3F8] dark:bg-[#0F1624] border border-slate-300 dark:border-white/[0.1] shadow-2xl z-50 overflow-hidden">
+              <div className="p-3 border-b border-slate-300/80 dark:border-white/[0.07] flex items-center justify-between bg-[#DFE7F2] dark:bg-[#0B101A]">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono uppercase tracking-wider text-slate-700 dark:text-slate-300 font-bold">
                     Announcements
@@ -198,10 +198,10 @@ export const Navbar = ({ onToggleSidebar }) => {
         <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-white/[0.08]">
           <Link
             to="/profile"
-            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
+            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[#DCE4F0] dark:hover:bg-white/[0.05] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             title="My Profile"
           >
-            <div className="w-7 h-7 rounded-md bg-slate-200 dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-900 border border-slate-300 dark:border-white/10 flex items-center justify-center text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
+            <div className="w-7 h-7 rounded-md bg-[#D5DFEE] dark:bg-gradient-to-br dark:from-slate-700 dark:to-slate-900 border border-slate-300 dark:border-white/10 flex items-center justify-center text-xs font-mono font-bold text-slate-800 dark:text-slate-200">
               {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
             </div>
             <span className="hidden md:inline-block text-xs font-medium max-w-[110px] truncate text-slate-700 dark:text-slate-200">

@@ -209,7 +209,7 @@ export const LoginPage = () => {
   const isEmailValid = emailTouched && !emailError && emailRegex.test(email.trim());
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-[#DFE7F2] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans transition-colors duration-200">
       <div className="absolute inset-0 bg-grid-subtle opacity-60 pointer-events-none" />
 
       {/* Theme Toggle */}
@@ -218,7 +218,7 @@ export const LoginPage = () => {
         onClick={toggleTheme}
         title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
         aria-label={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
-        className="fixed top-4 right-4 z-20 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white/90 dark:bg-[#0D121D]/90 backdrop-blur-md border border-slate-200 dark:border-white/[0.1] text-slate-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/40 shadow-sm text-xs font-medium cursor-pointer transition-colors"
+        className="fixed top-4 right-4 z-20 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#EBF0F7]/95 dark:bg-[#0D121D]/90 backdrop-blur-md border border-slate-300 dark:border-white/[0.1] text-slate-700 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/40 shadow-sm text-xs font-medium cursor-pointer transition-colors"
       >
         {isDark ? (
           <>
@@ -238,7 +238,7 @@ export const LoginPage = () => {
         {/* Left Panel: College Information */}
         <div className="lg:col-span-6 space-y-6 hidden lg:block">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#0D131F] border border-slate-200 dark:border-white/[0.08] text-xs font-mono shadow-xs dark:shadow-none">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EBF0F8] dark:bg-[#0D131F] border border-slate-300/80 dark:border-white/[0.08] text-xs font-mono shadow-xs dark:shadow-none">
               <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
               <span className="text-slate-700 dark:text-slate-300">COLLEGE PORTAL</span>
               <span className="text-slate-400 dark:text-slate-600">•</span>
@@ -254,38 +254,38 @@ export const LoginPage = () => {
           </div>
 
           {/* Student & Faculty Feature Highlights */}
-          <div className="p-4 rounded-xl bg-white/90 dark:bg-[#0D121D]/80 border border-slate-200/90 dark:border-white/[0.07] shadow-sm dark:shadow-none space-y-3">
-            <p className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+          <div className="p-4 rounded-xl bg-[#EAEFF7]/95 dark:bg-[#0D121D]/80 border border-slate-300/80 dark:border-white/[0.07] shadow-sm dark:shadow-none space-y-3">
+            <p className="text-xs font-mono uppercase tracking-wider text-slate-600 dark:text-slate-400 font-semibold">
               ACADEMIC SERVICES
             </p>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-teal-700 dark:text-teal-400">
+              <div className="p-3 rounded-lg bg-[#E1F1EE] dark:bg-[#080C14] border border-teal-600/20 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-teal-800 dark:text-teal-400">
                   <CalendarCheck className="w-3.5 h-3.5" />
                   <span className="font-semibold text-slate-900 dark:text-white">Attendance</span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">Daily subject attendance tracking</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-400">
+              <div className="p-3 rounded-lg bg-[#E7E9FA] dark:bg-[#080C14] border border-indigo-600/20 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-indigo-800 dark:text-indigo-400">
                   <Award className="w-3.5 h-3.5" />
                   <span className="font-semibold text-slate-900 dark:text-white">Examination</span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">Marks entry & SGPA report cards</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+              <div className="p-3 rounded-lg bg-[#F7EEDB] dark:bg-[#080C14] border border-amber-600/20 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-400">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span className="font-semibold text-slate-900 dark:text-white">Courses</span>
                 </div>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">Semester course registration</p>
               </div>
 
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#080C14] border border-slate-200/80 dark:border-white/[0.04] space-y-1">
-                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <div className="p-3 rounded-lg bg-[#E2F3EA] dark:bg-[#080C14] border border-emerald-600/20 dark:border-white/[0.04] space-y-1">
+                <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-400">
                   <GraduationCap className="w-3.5 h-3.5" />
                   <span className="font-semibold text-slate-900 dark:text-white">Grading</span>
                 </div>
@@ -297,9 +297,9 @@ export const LoginPage = () => {
 
         {/* Right Panel: Sign In Card */}
         <div className="lg:col-span-6 w-full max-w-md mx-auto">
-          <div className="rounded-xl bg-white/95 dark:bg-[#0D121D]/90 backdrop-blur-2xl border border-slate-200/90 dark:border-white/[0.08] p-6 sm:p-8 shadow-xl shadow-slate-200/60 dark:shadow-[0_4px_30px_-2px_rgba(0,0,0,0.6)] space-y-5">
+          <div className="rounded-xl bg-[#EDF2F8]/95 dark:bg-[#0D121D]/90 backdrop-blur-2xl border border-slate-300/90 dark:border-white/[0.08] p-6 sm:p-8 shadow-xl shadow-slate-400/20 dark:shadow-[0_4px_30px_-2px_rgba(0,0,0,0.6)] space-y-5">
             {/* Header */}
-            <div className="pb-3 border-b border-slate-200 dark:border-white/[0.06] flex items-center justify-between">
+            <div className="pb-3 border-b border-slate-300/80 dark:border-white/[0.06] flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
                   Sign In
@@ -348,14 +348,14 @@ export const LoginPage = () => {
                     autoCapitalize="none"
                     spellCheck="false"
                     disabled={loading}
-                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 font-mono ${
+                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-500 dark:placeholder:text-slate-600 font-mono ${
                       emailError || (accountInfo && !accountInfo.exists)
                         ? "border-rose-500/60 focus:border-rose-500"
                         : accountInfo?.exists
                         ? "border-teal-600/60 dark:border-teal-500/60 focus:border-teal-600 dark:focus:border-teal-500"
                         : isEmailValid
                         ? "border-teal-600/40 dark:border-teal-500/40 focus:border-teal-600 dark:focus:border-teal-500"
-                        : "border-slate-200 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
+                        : "border-slate-300 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
                     }`}
                   />
 
@@ -409,10 +409,10 @@ export const LoginPage = () => {
                     placeholder="Enter account password"
                     autoComplete="current-password"
                     disabled={loading}
-                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-slate-50 dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-400 dark:placeholder:text-slate-600 font-mono ${
+                    className={`w-full pl-9 pr-9 py-2.5 rounded-lg bg-[#E1E9F4] dark:bg-[#080C14] border text-slate-900 dark:text-white text-xs outline-none transition-all placeholder:text-slate-500 dark:placeholder:text-slate-600 font-mono ${
                       passwordError
                         ? "border-rose-500/60 focus:border-rose-500"
-                        : "border-slate-200 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
+                        : "border-slate-300 dark:border-white/[0.08] focus:border-teal-600 dark:focus:border-teal-400/50"
                     }`}
                   />
                   <button

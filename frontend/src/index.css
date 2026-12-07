@@ -62,39 +62,39 @@
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 
-  --erp-canvas: #F4F7FB;
-  --erp-surface-base: #FFFFFF;
-  --erp-surface-elevated: #F1F5F9;
-  --erp-surface-card: #FFFFFF;
-  --erp-surface-glass: rgba(255, 255, 255, 0.85);
+  --erp-canvas: #DFE7F2;
+  --erp-surface-base: #EBF0F7;
+  --erp-surface-elevated: #E1E9F4;
+  --erp-surface-card: #EEF3F8;
+  --erp-surface-glass: rgba(235, 240, 247, 0.90);
 
-  --erp-border-subtle: rgba(15, 23, 42, 0.08);
-  --erp-border-medium: rgba(15, 23, 42, 0.14);
-  --erp-border-strong: rgba(15, 23, 42, 0.22);
+  --erp-border-subtle: rgba(30, 41, 59, 0.13);
+  --erp-border-medium: rgba(30, 41, 59, 0.20);
+  --erp-border-strong: rgba(30, 41, 59, 0.28);
 
   --erp-downy: #0F766E;
   --erp-downy-hover: #0D9488;
   --erp-downy-light: #14B8A6;
-  --erp-downy-glow: rgba(15, 118, 110, 0.15);
+  --erp-downy-glow: rgba(15, 118, 110, 0.16);
 
   --erp-melrose: #4F46E5;
   --erp-melrose-light: #6366F1;
-  --erp-melrose-glow: rgba(79, 70, 229, 0.15);
+  --erp-melrose-glow: rgba(79, 70, 229, 0.16);
 
-  --erp-jonquil: #D97706;
-  --erp-jonquil-light: #F59E0B;
-  --erp-jonquil-glow: rgba(217, 119, 6, 0.15);
+  --erp-jonquil: #B45309;
+  --erp-jonquil-light: #D97706;
+  --erp-jonquil-glow: rgba(180, 83, 9, 0.15);
 
   --erp-alice: #0F172A;
   --erp-alice-muted: #475569;
   --erp-alice-dim: #64748B;
 
-  --erp-charcoal: #F4F7FB;
-  --erp-charcoal-card: #FFFFFF;
-  --erp-charcoal-elevated: #F1F5F9;
-  --erp-charcoal-surface: #E2E8F0;
-  --erp-charcoal-border: rgba(15, 23, 42, 0.10);
-  --erp-charcoal-border-light: rgba(15, 23, 42, 0.16);
+  --erp-charcoal: #DFE7F2;
+  --erp-charcoal-card: #EEF3F8;
+  --erp-charcoal-elevated: #E1E9F4;
+  --erp-charcoal-surface: #CFD9E8;
+  --erp-charcoal-border: rgba(30, 41, 59, 0.14);
+  --erp-charcoal-border-light: rgba(30, 41, 59, 0.22);
 }
 
 [data-theme="dark"] {

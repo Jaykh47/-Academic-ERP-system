@@ -148,12 +148,12 @@ export const StudentAttendance = () => {
                 placeholder="Search subject..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-white dark:bg-[#0F1624] border border-slate-200 dark:border-white/[0.08] text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:border-teal-600 dark:focus:border-teal-400 outline-none w-44 sm:w-52 transition-colors"
+                className="pl-8 pr-3 py-1.5 rounded-xl bg-[#E1E9F4] dark:bg-[#0F1624] border border-slate-300/80 dark:border-white/[0.08] text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:border-teal-600 dark:focus:border-teal-400 outline-none w-44 sm:w-52 transition-colors"
               />
             </div>
 
             {/* Filter Pills */}
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl bg-[#DCE4F0] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setFilterStatus("all")}
@@ -190,7 +190,7 @@ export const StudentAttendance = () => {
             </div>
 
             {/* View Mode Toggle: Grid Pattern vs Table Pattern */}
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-[#080C14] border border-slate-200 dark:border-white/[0.08] p-0.5 text-xs">
+            <div className="inline-flex rounded-xl bg-[#DCE4F0] dark:bg-[#080C14] border border-slate-300/80 dark:border-white/[0.08] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setViewMode("grid")}
@@ -257,10 +257,19 @@ export const StudentAttendance = () => {
 
                 const fillWidth = total === 0 ? 0 : Math.min(100, Math.max(0, pct));
 
+                const cardSurface =
+                  total === 0
+                    ? "bg-[#EEF3F8] border-slate-300/80"
+                    : isEligible
+                    ? "bg-[#E6F3F0] border-teal-600/25"
+                    : isCritical
+                    ? "bg-[#F8EAEF] border-rose-600/25"
+                    : "bg-[#F7EFE0] border-amber-600/25";
+
                 return (
                   <div
                     key={s.subjectId || idx}
-                    className="relative overflow-hidden rounded-2xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-500/40 dark:hover:border-teal-500/35 transition-all duration-300 flex flex-col justify-between gap-3.5"
+                    className={`relative overflow-hidden rounded-2xl ${cardSurface} dark:bg-[#0D121D]/80 backdrop-blur-xl border dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-[0_4px_24px_-2px_rgba(0,0,0,0.5)] hover:border-teal-600/45 dark:hover:border-teal-500/35 transition-all duration-300 flex flex-col justify-between gap-3.5`}
                   >
                     {/* Top line: Subject Title, Code & Semester */}
                     <div className="space-y-1">
@@ -271,7 +280,7 @@ export const StudentAttendance = () => {
                         >
                           {s.subjectName || "Subject"}
                         </h3>
-                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#080C14] text-teal-700 dark:text-teal-400 border border-slate-200 dark:border-white/[0.08] shrink-0">
+                        <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#DCE5F2] dark:bg-[#080C14] text-teal-800 dark:text-teal-400 border border-slate-300/80 dark:border-white/[0.08] shrink-0">
                           {s.subjectCode}
                         </span>
                       </div>
@@ -337,7 +346,7 @@ export const StudentAttendance = () => {
                 );
               })
             ) : (
-              <div className="col-span-full p-8 rounded-2xl bg-white/80 dark:bg-[#0D121D]/60 border border-slate-200 dark:border-white/[0.07] text-center text-slate-500 dark:text-slate-400 text-sm">
+              <div className="col-span-full p-8 rounded-2xl bg-[#EEF3F8] dark:bg-[#0D121D]/60 border border-slate-300/80 dark:border-white/[0.07] text-center text-slate-600 dark:text-slate-400 text-sm">
                 No course attendance records matched your filter.
               </div>
             )}
@@ -346,10 +355,10 @@ export const StudentAttendance = () => {
 
         {/* 2. Table Pattern (Compact Table with Inline Analytical Progress) */}
         {viewMode === "table" && (
-          <div className="rounded-2xl md:rounded-3xl bg-white/90 dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-200/80 dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-xl space-y-3">
+          <div className="rounded-2xl md:rounded-3xl bg-[#EEF3F8] dark:bg-[#0D121D]/80 backdrop-blur-xl border border-slate-300/80 dark:border-white/[0.07] p-4 sm:p-5 shadow-sm dark:shadow-xl space-y-3">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-alice">
-                <thead className="bg-slate-50 dark:bg-[#131A29]/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-white/[0.08]">
+                <thead className="bg-[#DCE5F2] dark:bg-[#131A29]/80 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-300/80 dark:border-white/[0.08]">
                   <tr>
                     <th className="py-3 px-4 font-semibold">Course & Code</th>
                     <th className="py-3 px-3 font-semibold text-center">Sessions</th>
@@ -358,7 +367,7 @@ export const StudentAttendance = () => {
                     <th className="py-3 px-3 font-semibold text-center">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06] text-xs">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/[0.06] text-xs">
                   {filteredSubjects.length > 0 ? (
                     filteredSubjects.map((s, idx) => {
                       const total = s.total || 0;
@@ -396,7 +405,7 @@ export const StudentAttendance = () => {
                       return (
                         <tr
                           key={s.subjectId || idx}
-                          className="hover:bg-slate-50/90 dark:hover:bg-white/[0.02] transition-colors"
+                          className="hover:bg-[#E4ECF7] dark:hover:bg-white/[0.02] transition-colors"
                         >
                           <td className="py-3 px-4">
                             <div className="font-bold text-slate-900 dark:text-white line-clamp-1">{s.subjectName || "Subject"}</div>
