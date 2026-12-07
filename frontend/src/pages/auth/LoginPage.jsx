@@ -209,7 +209,7 @@ export const LoginPage = () => {
   const isEmailValid = emailTouched && !emailError && emailRegex.test(email.trim());
 
   return (
-    <div className="min-h-screen bg-[#DFE7F2] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-[#EAF4ED] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex items-center justify-center p-4 md:p-8 relative overflow-hidden font-sans transition-colors duration-200">
       <div className="absolute inset-0 bg-grid-subtle opacity-60 pointer-events-none" />
 
       {/* Theme Toggle */}

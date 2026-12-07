@@ -62,15 +62,15 @@
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 
-  --erp-canvas: #DFE7F2;
-  --erp-surface-base: #EBF0F7;
-  --erp-surface-elevated: #E1E9F4;
-  --erp-surface-card: #EEF3F8;
-  --erp-surface-glass: rgba(235, 240, 247, 0.90);
+  --erp-canvas: #EAF4ED;
+  --erp-surface-base: #F2F8F4;
+  --erp-surface-elevated: #E2EFE7;
+  --erp-surface-card: #F4F9F6;
+  --erp-surface-glass: rgba(240, 248, 243, 0.90);
 
-  --erp-border-subtle: rgba(30, 41, 59, 0.13);
-  --erp-border-medium: rgba(30, 41, 59, 0.20);
-  --erp-border-strong: rgba(30, 41, 59, 0.28);
+  --erp-border-subtle: rgba(20, 48, 34, 0.13);
+  --erp-border-medium: rgba(20, 48, 34, 0.20);
+  --erp-border-strong: rgba(20, 48, 34, 0.28);
 
   --erp-downy: #0F766E;
   --erp-downy-hover: #0D9488;
@@ -89,12 +89,12 @@
   --erp-alice-muted: #475569;
   --erp-alice-dim: #64748B;
 
-  --erp-charcoal: #DFE7F2;
-  --erp-charcoal-card: #EEF3F8;
-  --erp-charcoal-elevated: #E1E9F4;
-  --erp-charcoal-surface: #CFD9E8;
-  --erp-charcoal-border: rgba(30, 41, 59, 0.14);
-  --erp-charcoal-border-light: rgba(30, 41, 59, 0.22);
+  --erp-charcoal: #EAF4ED;
+  --erp-charcoal-card: #F4F9F6;
+  --erp-charcoal-elevated: #E2EFE7;
+  --erp-charcoal-surface: #CEE2D6;
+  --erp-charcoal-border: rgba(20, 48, 34, 0.14);
+  --erp-charcoal-border-light: rgba(20, 48, 34, 0.22);
 }
 
 [data-theme="dark"] {
@@ -143,9 +143,9 @@ body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   overflow-x: hidden;
   background-image:
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(13, 148, 136, 0.07), transparent 60%),
-    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(16, 185, 129, 0.08), transparent 60%),
+    linear-gradient(rgba(15, 60, 35, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 60, 35, 0.035) 1px, transparent 1px);
   background-size: 100% 100%, 32px 32px, 32px 32px;
   background-position: top center, -1px -1px, -1px -1px;
 }

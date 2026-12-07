@@ -7,7 +7,7 @@ export const AppLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#DFE7F2] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex flex-col font-sans selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300 transition-colors duration-200">
+    <div className="min-h-screen bg-[#EAF4ED] dark:bg-[#080B11] text-slate-900 dark:text-[#F8FAFC] flex flex-col font-sans selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300 transition-colors duration-200">
       <Navbar onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)} />
       <div className="flex flex-1 relative">
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />

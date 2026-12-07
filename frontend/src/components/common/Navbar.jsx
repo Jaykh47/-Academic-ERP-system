@@ -61,7 +61,7 @@ export const Navbar = ({ onToggleSidebar }) => {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-[#E9EFF8]/95 dark:bg-[#080B11]/90 backdrop-blur-xl border-b border-slate-300/80 dark:border-white/[0.07] transition-colors">
+    <header className="sticky top-0 z-30 flex items-center justify-between h-16 px-4 md:px-6 bg-[#F1F8F3]/95 dark:bg-[#080B11]/90 backdrop-blur-xl border-b border-emerald-950/15 dark:border-white/[0.07] transition-colors">
       {/* Left: Mobile hamburger & College Branding */}
       <div className="flex items-center gap-3.5">
         <button
