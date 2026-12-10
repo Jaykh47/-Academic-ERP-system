@@ -17,6 +17,7 @@ import bcrypt from "bcryptjs";
  * - Avoids duplicating auth logic across multiple user types.
  */
 
+
 const ROLES = {
   ADMIN: "admin",
   HOD: "hod",

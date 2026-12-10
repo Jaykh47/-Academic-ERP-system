@@ -10,6 +10,7 @@ import mongoose from "mongoose";
  *   serving requests without a database.
  * - Mongoose emits events we can listen to for reconnect logging.
  */
+
 const connectDB = async () => {
   try {
     const conn = await mongoose.connect(process.env.MONGODB_URI);
@@ -33,4 +34,3 @@ const connectDB = async () => {
 };
 
 export default connectDB;
-
